@@ -92,7 +92,9 @@ jobs:
                      if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")))')
           xcrun simctl boot "$udid"
           echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
-      - run: flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d "$SIMULATOR"
+      # A simulator app launch occasionally hangs; without a limit it holds the job for an hour.
+      - timeout-minutes: 20
+        run: flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d "$SIMULATOR"
       - name: TLS checks
         continue-on-error: true
         run: flutter test integration_test/checks_tls_test.dart -d "$SIMULATOR"
