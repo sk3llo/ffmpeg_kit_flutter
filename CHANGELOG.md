@@ -1,3 +1,9 @@
+## 6.0.0-beta.2
+
+* **Android: a failing log or statistics callback no longer crashes the app** ([#177](https://github.com/sk3llo/ffmpeg_kit_flutter/issues/177)). When memory ran low, or when an app's log or statistics callback threw an `Error`, FFmpegKit's callback thread took the whole app down. Now that one log line or statistics update is dropped and a warning goes to logcat.
+* **Android: a smaller library.** `com.antonkarpenko:ffmpeg-kit-full-gpl:3.0.0-beta02` leaves out 32-bit x86, which Flutter can't build for, and the ARMv7 build without NEON, which FFmpegKit never loaded; it's 39% smaller. Flutter apps aren't affected. An app that uses the AAR directly on a 32-bit x86 device or emulator can stay on `3.0.0-beta01`.
+* iOS, macOS, Linux and Windows are unchanged and still use the `9.1-beta.1-full-gpl` release.
+
 ## 6.0.0-beta.1
 
 * **FFmpeg 9.1, a new major version.** Every platform now ships FFmpeg n9.1 (was n8.1.3), with FFmpeg 9's multi-threaded `ffmpeg`. The Dart API is unchanged, but some commands behave differently: read [Migrating from 8.1](README.md#migrating-from-81) before upgrading. Android uses `com.antonkarpenko:ffmpeg-kit-full-gpl:3.0.0-beta01`; the iOS, macOS, Linux and Windows binaries come from the `9.1-beta.1-full-gpl` release.

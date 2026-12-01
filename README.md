@@ -24,7 +24,7 @@ Requires Flutter 3.41 or later.
 
 ```yaml
 dependencies:
-  ffmpeg_kit_flutter_new: ^6.0.0-beta.1
+  ffmpeg_kit_flutter_new: ^6.0.0-beta.2
 ```
 
 ```dart
@@ -160,7 +160,7 @@ The table lists the system and external libraries enabled in each package's Andr
 
 | Platform | Minimum version | Architectures |
 |---|---|---|
-| Android | API 24 | `arm-v7a`, `arm-v7a-neon`, `arm64-v8a`, `x86`, `x86_64` |
+| Android | API 24 | `arm64-v8a`, `armeabi-v7a` (NEON), `x86_64` |
 | iOS | 15.0 | `arm64` (device); `arm64`, `x86_64` (simulator), shipped as `.xcframework` |
 | macOS | 11.0 | `arm64`, `x86_64` |
 | Windows | 10 | `x86_64` |
