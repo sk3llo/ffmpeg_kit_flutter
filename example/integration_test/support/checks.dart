@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
@@ -77,6 +78,10 @@ class CheckPaths {
       await _copyAsset('integration_test/media/$name', '${paths.input}/$name');
     }
     await _copyAsset('integration_test/fonts/Roboto-Regular.ttf', paths.font);
+    // fill() uses paths relative to this folder: in a filter argument such as
+    // subtitles=…:fontsdir=…, FFmpeg reads a Windows drive letter's colon as
+    // an option separator.
+    Directory.current = paths.root;
     await FFmpegKitConfig.setLogLevel(Level.avLogInfo);
     FFmpegKitConfig.setLogRedirectionStrategy(
       LogRedirectionStrategy.neverPrintLogs,
@@ -85,10 +90,10 @@ class CheckPaths {
   }
 
   String fill(String arguments) => arguments
-      .replaceAll('{in}', input)
-      .replaceAll('{out}', output)
-      .replaceAll('{fonts}', fonts)
-      .replaceAll('{font}', font);
+      .replaceAll('{in}', 'in')
+      .replaceAll('{out}', 'out')
+      .replaceAll('{fonts}', 'fonts')
+      .replaceAll('{font}', 'fonts/Roboto-Regular.ttf');
 }
 
 Future<void> _copyAsset(String asset, String path) async {
@@ -99,11 +104,9 @@ Future<void> _copyAsset(String asset, String path) async {
 }
 
 Future<List<Check>> loadChecks(String file) async =>
-    (await rootBundle.loadString('integration_test/checks/$file'))
-        .split('\n')
-        .where((line) => line.trim().isNotEmpty)
-        .map(Check.new)
-        .toList();
+    _lines(
+      await rootBundle.loadString('integration_test/checks/$file'),
+    ).where((line) => line.trim().isNotEmpty).map(Check.new).toList();
 
 /// This platform's expected result for each check (true for PASS), from
 /// `expected/<variant>-<platform>.txt`; null when there is no such file yet.
@@ -117,7 +120,7 @@ Future<Map<String, bool>?> loadExpected() async {
     return null;
   }
   return {
-    for (final line in text.split('\n'))
+    for (final line in _lines(text))
       if (line.trim().isNotEmpty && !line.startsWith('#'))
         line.split(' ')[0]: line.split(' ')[1] == 'PASS',
   };
@@ -160,3 +163,7 @@ int? threadCount() {
   ).firstMatch(status.readAsStringSync());
   return match == null ? null : int.parse(match.group(1)!);
 }
+
+/// The lines of an asset, whatever its line endings: a Windows checkout has
+/// CRLF, and a trailing \r would end up in the check's expected text.
+List<String> _lines(String text) => const LineSplitter().convert(text);

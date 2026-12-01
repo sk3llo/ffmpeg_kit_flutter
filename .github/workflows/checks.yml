@@ -99,7 +99,8 @@ jobs:
 
   linux:
     name: linux
-    runs-on: ubuntu-latest
+    # The Linux bundle links against Ubuntu 22.04's sonames (libvpx.so.7, libx265.so.199, …).
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     defaults:
       run:
@@ -110,8 +111,14 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Linux build dependencies
-        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev libjson-glib-dev xvfb
+      - name: Linux build and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev libjson-glib-dev xvfb \
+            libass9 libfontconfig1 libfreetype6 libgmp10 libgnutls30 libmp3lame0 libopencore-amrnb0 \
+            libopus0 libshine3 libsnappy1v5 libsoxr0 libspeex1 libtheora0 libtwolame0 libvidstab1.1 \
+            libvo-amrwbenc0 libvorbis0a libvorbisenc2 libvpx7 libwebp7 libwebpmux3 libx265-199 \
+            libxml2 libxvidcore4 zlib1g
       # The example has no Linux project; this run makes one, without committing it.
       - name: Linux project for the example
         run: flutter create --platforms=linux --project-name example .
