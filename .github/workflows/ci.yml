@@ -1,0 +1,137 @@
+name: ci
+
+# Every pull request and push to master: the Dart checks on the oldest Flutter the plugin supports and
+# on the current stable, the script tests, and builds for every platform. The builds download the
+# published FFmpegKit bundles (GitHub releases) and AARs (Maven Central); no secrets are needed.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: analyze, test, dry-run (Flutter ${{ matrix.flutter }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter: ["3.41.5", stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - name: analyze the plugin
+        run: flutter analyze lib test
+      # The example imports package:flutter/material.dart, which Flutter 3.47 deprecated; its infos
+      # are reported without failing the run.
+      - name: analyze the example
+        run: flutter analyze --no-fatal-infos example
+      - run: flutter test
+      - run: flutter pub publish --dry-run
+
+  scripts:
+    name: script tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            tests: test_apple_setup.sh test_desktop_cmake_release.sh
+          - os: ubuntu-latest
+            tests: test_linux_library_loading.sh test_desktop_cmake_release.sh
+    steps:
+      - uses: actions/checkout@v4
+      - name: run
+        run: |
+          for t in ${{ matrix.tests }}; do
+            echo "::group::$t"
+            bash "scripts/tests/$t"
+            echo "::endgroup::"
+          done
+
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The example's Android project uses Gradle 8.10.2, below what Flutter 3.50 accepts (9.3.1),
+          # so it builds with the oldest supported Flutter; app-android-stable covers current Flutter.
+          - target: example-android
+            os: ubuntu-latest
+            flutter: "3.41.5"
+            build: apk --debug
+          - target: example-ios
+            os: macos-latest
+            flutter: stable
+            build: ios --debug --no-codesign
+          - target: example-macos
+            os: macos-latest
+            flutter: stable
+            build: macos --debug
+          - target: example-linux
+            os: ubuntu-latest
+            flutter: stable
+            build: linux --debug
+          - target: example-windows
+            os: windows-latest
+            flutter: stable
+            build: windows --debug
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: contains(matrix.target, 'android')
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
+          cache: true
+      - name: Linux build dependencies
+        if: matrix.target == 'example-linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev
+      - name: build
+        working-directory: example
+        shell: bash
+        run: flutter build ${{ matrix.build }}
+
+  app-android-stable:
+    name: build a new Android app on current Flutter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: create an app that depends on the plugin
+        run: |
+          flutter create --platforms=android --project-name app app
+          cd app
+          flutter pub add "$(sed -n 's/^name: //p' ../plugin/pubspec.yaml)" --path ../plugin
+      - name: build
+        working-directory: app
+        run: flutter build apk --debug
