@@ -71,7 +71,7 @@ jobs:
       matrix:
         include:
           # The example's Android project uses Gradle 8.10.2, below what Flutter 3.50 accepts (9.3.1),
-          # so it builds with the oldest supported Flutter; app-android-stable covers current Flutter.
+          # so it builds with the oldest supported Flutter; new-app covers current Flutter.
           - target: example-android
             os: ubuntu-latest
             flutter: "3.41.5"
@@ -84,10 +84,6 @@ jobs:
             os: macos-latest
             flutter: stable
             build: macos --debug
-          - target: example-linux
-            os: ubuntu-latest
-            flutter: stable
-            build: linux --debug
           - target: example-windows
             os: windows-latest
             flutter: stable
@@ -104,34 +100,45 @@ jobs:
           channel: stable
           flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           cache: true
-      - name: Linux build dependencies
-        if: matrix.target == 'example-linux'
-        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev
       - name: build
         working-directory: example
         shell: bash
         run: flutter build ${{ matrix.build }}
 
-  app-android-stable:
-    name: build a new Android app on current Flutter
+  # A new app made by current Flutter, depending on the plugin by path: what most users build. It
+  # also covers Linux, which the example has no project for.
+  new-app:
+    name: build a new ${{ matrix.platform }} app on current Flutter
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            build: apk --debug
+          - platform: linux
+            build: linux --debug
     steps:
       - uses: actions/checkout@v4
         with:
           path: plugin
       - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
         with:
           distribution: temurin
           java-version: "17"
+      - name: Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
       - name: create an app that depends on the plugin
         run: |
-          flutter create --platforms=android --project-name app app
+          flutter create --platforms=${{ matrix.platform }} --project-name app app
           cd app
           flutter pub add "$(sed -n 's/^name: //p' ../plugin/pubspec.yaml)" --path ../plugin
       - name: build
         working-directory: app
-        run: flutter build apk --debug
+        run: flutter build ${{ matrix.build }}
