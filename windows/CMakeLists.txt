@@ -84,17 +84,10 @@ endif()
 set(FFMPEGKIT_PREBUILT_DIR "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-kit")
 message(STATUS "FFmpegKit prebuilt dir: ${FFMPEGKIT_PREBUILT_DIR} (arch: ${FFMPEGKIT_ARCH})")
 
-# FFmpegKit package variant to consume.
-#
-# Default is "full-gpl" so the GPL codec set (x264, x265, xvid, vid.stab, ...) is
-# available. NOTE the distinction:
-#   * The PUBLISHED Windows "full-gpl" release is a reduced custom build
-#     (x264/aom/dav1d/openh264/kvazaar/ilbc/zimg/openssl/srt + gpl). It provides
-#     libx264 and HTTPS, but FFmpegKitConfig.getPackageName() still reports "min"
-#     because it lacks the full 27-library signature.
-#   * A CANONICAL full-gpl build (reports "full-gpl", full library set, and
-#     includes the native threading/leak/locking fixes) is produced by
-#     `FFMPEGKIT_VARIANT=full-gpl ./windows.sh` in ffmpeg-kit — consume it by setting FFMPEGKIT_LOCAL_DIR.
+# FFmpegKit package variant to consume: the one this package is named after.
+# windows/src/Packages.cpp derives the name FFmpegKitConfig.getPackageName()
+# reports from the libraries in the bundle. To use a bundle built with
+# `FFMPEGKIT_VARIANT=<variant> ./windows.sh` in ffmpeg-kit, set FFMPEGKIT_LOCAL_DIR.
 #
 # The release this plugin version uses. Plain variables, not cache entries: a
 # cached value would outlive an upgrade of the plugin, or a switch to another of
@@ -111,9 +104,9 @@ if(NOT FFMPEGKIT_LOCAL_DIR AND DEFINED ENV{FFMPEGKIT_LOCAL_DIR})
   set(FFMPEGKIT_LOCAL_DIR "$ENV{FFMPEGKIT_LOCAL_DIR}")
 endif()
 
-# The Windows native libraries are published as an asset on the shared per-variant
-# release tag (e.g. 8.1.1-full-gpl), alongside the iOS/macOS/Android artifacts —
-# the windows-x86_64 zip name keeps them from colliding with other platforms.
+# The Windows native libraries are an asset of the per-variant release
+# (<version>-<variant>), beside the iOS and macOS assets; the windows-<arch> zip
+# name keeps them from colliding with other platforms.
 set(FFMPEGKIT_RELEASE_TAG "${FFMPEGKIT_VERSION}-${FFMPEGKIT_PACKAGE}")
 set(FFMPEGKIT_ZIP_NAME "ffmpeg-kit-windows-${FFMPEGKIT_ARCH}-${FFMPEGKIT_PACKAGE}-${FFMPEGKIT_VERSION}.zip")
 set(FFMPEGKIT_DOWNLOAD_URL "https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/${FFMPEGKIT_RELEASE_TAG}/${FFMPEGKIT_ZIP_NAME}")
@@ -198,10 +191,9 @@ if(NOT "${FFMPEGKIT_HAVE}" STREQUAL "${FFMPEGKIT_WANT}")
   message(STATUS "FFmpegKit ${FFMPEGKIT_WANT} ready")
 endif()
 
-# Bundle every DLL shipped in the prebuilt bin/. The full-gpl build links the
-# external codecs statically into the av* DLLs, but globbing also picks up any
-# extra MinGW runtime DLLs and is robust to FFmpeg soname bumps (avcodec-61 ->
-# 62, etc.) without editing this list.
+# Bundle every DLL in the prebuilt bin/: FFmpeg's own, any external libraries
+# the variant ships as DLLs, and the MinGW runtime. Globbing keeps working when
+# FFmpeg's sonames change (avcodec-62 -> 63).
 file(GLOB FFMPEGKIT_DLLS "${FFMPEGKIT_PREBUILT_DIR}/bin/*.dll")
 if(NOT FFMPEGKIT_DLLS)
   message(FATAL_ERROR "FFmpegKit: no DLLs found in ${FFMPEGKIT_PREBUILT_DIR}/bin")
