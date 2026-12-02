@@ -1,8 +1,9 @@
 name: ci
 
-# The generated packages are up to date; the Dart checks of all nine packages on the oldest Flutter the
-# plugin supports and on the current stable; the script tests; and builds for every platform. The builds download the
-# published FFmpegKit bundles (GitHub releases) and AARs (Maven Central); no secrets are needed.
+# The generated packages are up to date; the Dart checks of all nine packages on the oldest Flutter
+# the plugin supports and on the current stable; the script tests; and builds for every platform. The
+# builds download the published FFmpegKit bundles (GitHub releases) and AARs (Maven Central); no
+# secrets are needed.
 on:
   pull_request:
   push:
