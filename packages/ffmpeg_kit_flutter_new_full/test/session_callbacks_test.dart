@@ -1,0 +1,182 @@
+import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit_config.dart';
+import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_session.dart';
+import 'package:ffmpeg_kit_flutter_new_full/log.dart';
+import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
+import 'package:ffmpeg_kit_flutter_new_full/session_state.dart';
+import 'package:ffmpeg_kit_flutter_new_full/statistics.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fake_native.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final native = FakeNative();
+
+  setUpAll(() async {
+    native.install();
+    await FFmpegKitConfig.init();
+  });
+
+  tearDown(() {
+    FFmpegKitConfig.enableLogCallback(null);
+    FFmpegKitConfig.enableStatisticsCallback(null);
+  });
+
+  test('executeAsync creates a session from the command and runs it', () async {
+    final session = await FFmpegKit.executeAsync(
+      '-i "in put.mp4" -c copy out.mp4',
+    );
+
+    expect(session.getArguments(), [
+      '-i',
+      'in put.mp4',
+      '-c',
+      'copy',
+      'out.mp4',
+    ]);
+    expect(native.executed, contains(session.getSessionId()));
+    expect(await session.getState(), SessionState.running);
+  });
+
+  test(
+    'each session gets only its own logs and statistics, also interleaved',
+    () async {
+      final logsA = <String>[], logsB = <String>[];
+      final statsA = <int>[], statsB = <int>[];
+      final a = await FFmpegKit.executeAsync(
+        '-i a.mp4 a.mkv',
+        null,
+        (Log log) => logsA.add(log.getMessage()),
+        (Statistics s) => statsA.add(s.getVideoFrameNumber()),
+      );
+      final b = await FFmpegKit.executeAsync(
+        '-i b.mp4 b.mkv',
+        null,
+        (Log log) => logsB.add(log.getMessage()),
+        (Statistics s) => statsB.add(s.getVideoFrameNumber()),
+      );
+      final ida = a.getSessionId()!, idb = b.getSessionId()!;
+
+      native
+        ..log(ida, 'a1')
+        ..log(idb, 'b1')
+        ..statistics(idb, frame: 10)
+        ..log(ida, 'a2')
+        ..statistics(ida, frame: 5)
+        ..statistics(ida, frame: 6)
+        ..log(idb, 'b2');
+      await settle();
+
+      expect(logsA, ['a1', 'a2']);
+      expect(logsB, ['b1', 'b2']);
+      expect(statsA, [5, 6]);
+      expect(statsB, [10]);
+    },
+  );
+
+  test('statistics carry the event\'s values', () async {
+    Statistics? last;
+    final session = await FFmpegKit.executeAsync(
+      '-i a.mp4 a.mkv',
+      null,
+      null,
+      (s) => last = s,
+    );
+
+    native.statistics(session.getSessionId()!, frame: 42, time: 1680);
+    await settle();
+
+    expect(last!.getSessionId(), session.getSessionId());
+    expect(last!.getVideoFrameNumber(), 42);
+    expect(last!.getTime(), 1680);
+    expect(last!.getSize(), 42000);
+    expect(last!.getVideoFps(), 25.0);
+    expect(last!.getSpeed(), 1.0);
+  });
+
+  test(
+    'the complete callback gets the session, its state and return code',
+    () async {
+      FFmpegSession? completed;
+      final session = await FFmpegKit.executeAsync(
+        '-i a.mp4 a.mkv',
+        (s) => completed = s,
+      );
+
+      native.complete(session.getSessionId()!, 0);
+      await settle();
+
+      expect(completed, isNotNull);
+      expect(completed!.getSessionId(), session.getSessionId());
+      expect(completed!.getCommand(), '-i a.mp4 a.mkv');
+      expect(await completed!.getState(), SessionState.completed);
+      expect(ReturnCode.isSuccess(await completed!.getReturnCode()), isTrue);
+    },
+  );
+
+  test('a cancelled session completes with the cancel return code', () async {
+    FFmpegSession? completed;
+    final session = await FFmpegKit.executeAsync(
+      '-i a.mp4 a.mkv',
+      (s) => completed = s,
+    );
+
+    native.complete(session.getSessionId()!, ReturnCode.cancel);
+    await settle();
+
+    final code = await completed!.getReturnCode();
+    expect(ReturnCode.isCancel(code), isTrue);
+    expect(ReturnCode.isSuccess(code), isFalse);
+  });
+
+  test('the global log and statistics callbacks see every session', () async {
+    final logs = <int>[], stats = <int>[];
+    FFmpegKitConfig.enableLogCallback((log) => logs.add(log.getSessionId()));
+    FFmpegKitConfig.enableStatisticsCallback(
+      (s) => stats.add(s.getSessionId()),
+    );
+    final a = await FFmpegKit.executeAsync('-i a.mp4 a.mkv');
+    final b = await FFmpegKit.executeAsync('-i b.mp4 b.mkv');
+    final ida = a.getSessionId()!, idb = b.getSessionId()!;
+
+    native
+      ..log(ida, 'a')
+      ..log(idb, 'b')
+      ..statistics(idb, frame: 1);
+    await settle();
+
+    expect(logs, [ida, idb]);
+    expect(stats, [idb]);
+  });
+
+  test(
+    'a session callback that throws an Exception doesn\'t stop the next events',
+    () async {
+      final logs = <String>[];
+      final session = await FFmpegKit.executeAsync('-i a.mp4 a.mkv', null, (
+        Log log,
+      ) {
+        logs.add(log.getMessage());
+        if (log.getMessage() == 'first') throw Exception('thrown by the test');
+      });
+
+      native
+        ..log(session.getSessionId()!, 'first')
+        ..log(session.getSessionId()!, 'second');
+      await settle();
+
+      expect(logs, ['first', 'second']);
+    },
+  );
+
+  test('events for an unknown session are ignored', () async {
+    final logs = <String>[];
+    FFmpegKitConfig.enableLogCallback((log) => logs.add(log.getMessage()));
+
+    native.log(9999, 'nobody\'s');
+    await settle();
+
+    expect(logs, ['nobody\'s']); // the global callback still sees it
+  });
+}

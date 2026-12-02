@@ -1,0 +1,8 @@
+tls_on_valid|ffmpeg|-hide_banner -tls_verify 1 -f data -i https://example.com/ -map 0 -c copy -f data -y {out}/tls_on_valid.bin|^BENCH rc=0$
+tls_on_expired|ffmpeg|-hide_banner -tls_verify 1 -f data -i https://expired.badssl.com/ -map 0 -c copy -f data -y {out}/tls_on_expired.bin|^BENCH rc=[1-9]
+tls_on_self_signed|ffmpeg|-hide_banner -tls_verify 1 -f data -i https://self-signed.badssl.com/ -map 0 -c copy -f data -y {out}/tls_on_self_signed.bin|^BENCH rc=[1-9]
+tls_on_wrong_host|ffmpeg|-hide_banner -tls_verify 1 -f data -i https://wrong.host.badssl.com/ -map 0 -c copy -f data -y {out}/tls_on_wrong_host.bin|^BENCH rc=[1-9]
+tls_default_valid|ffmpeg|-hide_banner -f data -i https://example.com/ -map 0 -c copy -f data -y {out}/tls_default_valid.bin|^BENCH rc=0$
+tls_default_expired|ffmpeg|-hide_banner -f data -i https://expired.badssl.com/ -map 0 -c copy -f data -y {out}/tls_default_expired.bin|^BENCH rc=[1-9]
+tls_off_expired|ffmpeg|-hide_banner -tls_verify 0 -f data -i https://expired.badssl.com/ -map 0 -c copy -f data -y {out}/tls_off_expired.bin|^BENCH rc=0$
+tls_cafile_overrides|ffmpeg|-hide_banner -tls_verify 1 -ca_file {font} -f data -i https://example.com/ -map 0 -c copy -f data -y {out}/tls_cafile_overrides.bin|^BENCH rc=[1-9]
