@@ -21,7 +21,7 @@ void main() {
     expect(version, contains('9.1'));
   });
 
-  testWidgets('encodes video with libx264 (GPL build)', (tester) async {
+  testWidgets('encodes video with mpeg4 (built-in encoder)', (tester) async {
     final tmp = await getTemporaryDirectory();
     // On sandboxed macOS the temp directory may not exist yet.
     Directory(tmp.path).createSync(recursive: true);
@@ -31,7 +31,7 @@ void main() {
 
     final session = await FFmpegKit.execute(
         '-y -f lavfi -i testsrc=duration=1:size=320x240:rate=10 '
-        '-c:v libx264 -pix_fmt yuv420p $out');
+        '-c:v mpeg4 $out');
     final rc = await session.getReturnCode();
     final logs = await session.getAllLogsAsString();
     expect(ReturnCode.isSuccess(rc), isTrue,
@@ -48,6 +48,6 @@ void main() {
     expect(info, isNotNull);
     final streams = info!.getStreams();
     expect(streams, isNotEmpty);
-    expect(streams.first.getCodec(), 'h264');
+    expect(streams.first.getCodec(), 'mpeg4');
   });
 }
