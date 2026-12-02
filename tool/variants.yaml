@@ -1,6 +1,7 @@
 # Per-package values for tool/generate.dart. packages/ffmpeg_kit_flutter_new (full-gpl) is edited
 # by hand; the generator derives the other eight packages from it and these values. The order is
-# the README's "Choosing a package" table.
+# the README's "Choosing a package" table. `checksums` are the SwiftPM checksums of the variant's
+# XCFramework zips, which iOS and macOS share.
 
 source: full-gpl
 
@@ -15,7 +16,6 @@ variants:
     migration_version: 5.0.0-beta.1
     gpl_components: null
     videotoolbox: true
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: bb6ed724fb60dd65120944d8dd8e5f53d50c08c5c72e910e1a705552707a91fa
       libavcodec: f8ba479a607b6fa9bd04e5adc6e08bbb0e5ce182c02dd41f74b0d34f1f590aa0
@@ -35,7 +35,6 @@ variants:
     migration_version: 4.0.0-beta.1
     gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
     videotoolbox: true
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: 6407fee3e1386a06e504406184f36a48d7e26f5625013c1acdc6b73ab846cd06
       libavcodec: 0ad05f4326668d7241b38b7b08a1cfaec4dfad48b92ce87cf9e01b6f7d29391e
@@ -55,7 +54,6 @@ variants:
     migration_version: 4.0.0-beta.1
     gpl_components: null
     videotoolbox: false
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: 9b1a44ab3d89df9e0a77d152f9cdb64c09b399d20b646eb6d76560b90ee09ad5
       libavcodec: dae5b958ecba9438e7ed8c034c27147158b09724a75d7c4f65fc357e8bbb7295
@@ -75,7 +73,6 @@ variants:
     migration_version: 4.0.0-beta.1
     gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
     videotoolbox: false
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: 6d380ff802e177910e80eec11d916d093c5ea89f0226a9b3ed2045557ac09a8e
       libavcodec: ef224ba849786491ebcd5a5afea2f298e32f96ce557ee1e780a52bd6f0418b1e
@@ -95,7 +92,6 @@ variants:
     migration_version: 4.0.0-beta.1
     gpl_components: null
     videotoolbox: false
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: 7f4c9e8775e3c968e9da768069aedb95a769219e263f912f7fa20511d5b77b80
       libavcodec: 3db7ab44faf7c2134ce4421c3610daa534afb901a7815d2e4b0ded1209e9f89f
@@ -115,7 +111,6 @@ variants:
     migration_version: 4.0.0-beta.1
     gpl_components: null
     videotoolbox: false
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: 3aa3034d00f9fa572cd07f9302f9b918b3159063f72a195023a5fda7723c0791
       libavcodec: 9780a56195b1281536719226e6cdab0c86e81457b44ee5ef15201eb764c9d6db
@@ -135,7 +130,6 @@ variants:
     migration_version: 2.0.0-beta.1
     gpl_components: "`x264`, `x265`"
     videotoolbox: true
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: 9c8722cf72fdf40d657698c12981ef112eb59dd0a2912813569bd6f59d989dd1
       libavcodec: 92dca6f215db99be72c4d812748a7ffe39c95d887035c16d687f4eea8c555b60
@@ -155,7 +149,6 @@ variants:
     migration_version: 4.0.0-beta.1
     gpl_components: null
     videotoolbox: true
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: 92cd2e6d44487bfd6eaf02a9ff076975e67970e1377968f5ac247b36482c8ffb
       libavcodec: 92aa5e9ff62e376642b740b02f593e673594d3ae461cf0d9222a8f7729d7b424
@@ -175,7 +168,6 @@ variants:
     migration_version: 6.0.0-beta.1
     gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
     videotoolbox: true
-    # SwiftPM checksums of the variant's XCFramework zips; iOS and macOS use the same zips.
     checksums:
       ffmpegkit: ead0e83efb7729c3bf12332feba47107e2510282c05c6cf32d842d9a8c28f3a3
       libavcodec: a4737dee1672dc8f0d0729876141bffc61b76dc7d85ed55c9a06611fc6da0008

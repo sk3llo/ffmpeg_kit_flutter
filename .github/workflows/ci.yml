@@ -1,8 +1,9 @@
 name: ci
 
-# The generated packages are up to date; the Dart checks of all nine packages on the oldest Flutter the
-# plugin supports and on the current stable; the script tests; and builds for every platform. The builds download the
-# published FFmpegKit bundles (GitHub releases) and AARs (Maven Central); no secrets are needed.
+# The generated packages are up to date; the Dart checks of all nine packages on the oldest Flutter
+# the plugin supports and on the current stable; the script tests; and builds for every platform. The
+# builds download the published FFmpegKit bundles (GitHub releases) and AARs (Maven Central); no
+# secrets are needed.
 on:
   pull_request:
   push:
@@ -126,6 +127,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Without a cache, parallel Android jobs get 429 Too Many Requests from Maven Central.
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -160,6 +163,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Without a cache, parallel Android jobs get 429 Too Many Requests from Maven Central.
+          cache: gradle
       # libjson-glib-dev: the plugin's linux/CMakeLists.txt needs json-glib-1.0, as the README says.
       - name: Linux build dependencies
         if: matrix.platform == 'linux'
