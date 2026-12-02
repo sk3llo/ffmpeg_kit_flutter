@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description      = 'A Flutter plugin for running FFmpeg and FFprobe commands.'
   s.homepage         = 'https://github.com/sk3llo/ffmpeg_kit_flutter'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Anton Karpenko' => 'kapraton@gmail' }
+  s.author           = { 'Anton Karpenko' => 'kapraton@gmail.com' }
 
   s.platform            = :osx
   s.requires_arc        = true
