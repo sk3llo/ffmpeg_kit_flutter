@@ -2,7 +2,7 @@ name: checks
 
 # Runs the example's integration tests on every platform with the published FFmpegKit binaries:
 # checks_test.dart (codecs, filters, protocols, containers and sessions, compared with
-# example/integration_test/expected/full-gpl-<platform>.txt), ffmpeg_kit_test.dart and
+# example/integration_test/expected/<variant>-<platform>.txt), ffmpeg_kit_test.dart and
 # font_directory_test.dart. checks_tls_test.dart needs the network and only warns when it fails.
 on:
   pull_request:
@@ -47,7 +47,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          working-directory: example
+          working-directory: packages/ffmpeg_kit_flutter_new/example
           script: |
             flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d emulator-5554
             flutter test integration_test/checks_tls_test.dart -d emulator-5554 || echo "::warning::TLS checks failed on Android"
@@ -58,7 +58,7 @@ jobs:
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: example
+        working-directory: packages/ffmpeg_kit_flutter_new/example
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -76,7 +76,7 @@ jobs:
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: example
+        working-directory: packages/ffmpeg_kit_flutter_new/example
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -106,7 +106,7 @@ jobs:
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: example
+        working-directory: packages/ffmpeg_kit_flutter_new/example
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -135,7 +135,7 @@ jobs:
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: example
+        working-directory: packages/ffmpeg_kit_flutter_new/example
         shell: bash
     steps:
       - uses: actions/checkout@v4

@@ -24,6 +24,9 @@ jobs:
       fail-fast: false
       matrix:
         flutter: ["3.41.5", stable]
+    defaults:
+      run:
+        working-directory: packages/ffmpeg_kit_flutter_new
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -45,6 +48,9 @@ jobs:
   scripts:
     name: script tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: packages/ffmpeg_kit_flutter_new
     strategy:
       fail-fast: false
       matrix:
@@ -101,7 +107,7 @@ jobs:
           flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           cache: true
       - name: build
-        working-directory: example
+        working-directory: packages/ffmpeg_kit_flutter_new/example
         shell: bash
         run: flutter build ${{ matrix.build }}
 
@@ -139,7 +145,7 @@ jobs:
         run: |
           flutter create --platforms=${{ matrix.platform }} --project-name app app
           cd app
-          flutter pub add "$(sed -n 's/^name: //p' ../plugin/pubspec.yaml)" --path ../plugin
+          flutter pub add "$(sed -n 's/^name: //p' ../plugin/packages/ffmpeg_kit_flutter_new/pubspec.yaml)" --path ../plugin/packages/ffmpeg_kit_flutter_new
       - name: build
         working-directory: app
         run: flutter build ${{ matrix.build }}

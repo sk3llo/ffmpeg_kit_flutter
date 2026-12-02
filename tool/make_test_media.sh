@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # Makes the inputs of the example's check tests (example/integration_test/checks_test.dart) in
-# example/integration_test/media/, and copies Roboto with its licence from the Flutter SDK into
-# example/integration_test/fonts/.
+# packages/ffmpeg_kit_flutter_new/example/integration_test/media/, and copies Roboto with its
+# licence from the Flutter SDK into .../integration_test/fonts/. tool/generate.dart copies both
+# into the other packages.
 #
 #   tool/make_test_media.sh
 #
@@ -12,7 +13,7 @@
 # data, not at pixel values, so any ffmpeg version makes valid inputs.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../packages/ffmpeg_kit_flutter_new" && pwd)"
 OUT="$ROOT/example/integration_test/media"
 FONTS="$ROOT/example/integration_test/fonts"
 mkdir -p "$OUT" "$FONTS"
