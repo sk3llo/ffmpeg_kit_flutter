@@ -1,0 +1,13 @@
+# The device checks and their data stay in the repository. Each data folder keeps its README.md,
+# so the example's asset entries still find the folder in a published package.
+media/*
+!media/README.md
+fonts/*
+!fonts/README.md
+checks/*
+!checks/README.md
+expected/*
+!expected/README.md
+support/
+checks_test.dart
+checks_tls_test.dart

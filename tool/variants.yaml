@@ -1,0 +1,179 @@
+# Per-package values for tool/generate.dart. packages/ffmpeg_kit_flutter_new (full-gpl) is edited
+# by hand; the generator derives the other eight packages from it and these values. The order is
+# the README's "Choosing a package" table. `checksums` are the SwiftPM checksums of the variant's
+# XCFramework zips, which iOS and macOS share.
+
+source: full-gpl
+
+variants:
+  min:
+    package: ffmpeg_kit_flutter_new_min
+    title: "Minimal"
+    description: "FFmpeg Kit Minimal for Flutter. Supports Android, iOS, macOS and Windows platforms."
+    summary: "Smallest build, core FFmpeg only"
+    blurb: "the smallest build, with core FFmpeg only"
+    version: 5.0.0-beta.2
+    migration_version: 5.0.0-beta.1
+    gpl_components: null
+    videotoolbox: true
+    checksums:
+      ffmpegkit: bb6ed724fb60dd65120944d8dd8e5f53d50c08c5c72e910e1a705552707a91fa
+      libavcodec: f8ba479a607b6fa9bd04e5adc6e08bbb0e5ce182c02dd41f74b0d34f1f590aa0
+      libavdevice: 31f81cbb7d42ad98c5e805be471faa01645fd4c084b0761fc8fc5877078dfdf6
+      libavfilter: 6ac317da76b0101fa8cd45a738ab8f705c70e6bd8f2545c4ad25f5fa4b36bfa7
+      libavformat: d9424738e4bba9c3f795cc0b93eec6b7f91c4c5ff24fad25489d5f1e5c75eb6e
+      libavutil: 4b622d17971ea6a46974c0d1117cd53ea03ca2aa5ab79b6c3c2e4987d57ffa46
+      libswresample: b70a23e79bd3adf186d3afad9d412edd785cda091e898778387e29584aa4c36e
+      libswscale: 72b50b79625edde0937a3b4fe8ce6781caa5cf5a81ded9fa2829f5a75a2c6afc
+  min-gpl:
+    package: ffmpeg_kit_flutter_new_min_gpl
+    title: "Minimal GPL"
+    description: "FFmpeg Kit Min-GPL for Flutter. Supports Android, iOS, macOS and Windows platforms."
+    summary: "Minimal plus GPL codecs (x264, x265, xvid, vid.stab)"
+    blurb: "the minimal build plus the GPL video codecs"
+    version: 4.0.0-beta.2
+    migration_version: 4.0.0-beta.1
+    gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
+    videotoolbox: true
+    checksums:
+      ffmpegkit: 6407fee3e1386a06e504406184f36a48d7e26f5625013c1acdc6b73ab846cd06
+      libavcodec: 0ad05f4326668d7241b38b7b08a1cfaec4dfad48b92ce87cf9e01b6f7d29391e
+      libavdevice: 99b611a4e017e8e7479c6620b2b552f5f40d3dd173af8a83222a5c22ae428c45
+      libavfilter: 8b0871af7a91dd780edf394e1c273b7a334730ff330bc6fbed1e4e46a571b691
+      libavformat: 37d405ff7560fed14044e1e83186718a45aedd3603fba29b98f9b5bd4ecf3136
+      libavutil: 700fd120adfbeb2847eaf20e7e8da14d55b0d56c2454590e0dc62d06c18767f1
+      libswresample: 93c1745f3e559b8e3a27420df3a997dd5c6ac8b442e3cd3f3d34cd476c450ebe
+      libswscale: be0f315f16d99231e4d4358429fe804f342acdefad779af167495841f3f4072b
+  https:
+    package: ffmpeg_kit_flutter_new_https
+    title: "HTTPS"
+    description: "FFmpeg Kit HTTPS for Flutter. Supports Android, iOS, macOS and Windows platforms."
+    summary: "Adds TLS (`gnutls`) for `https://` inputs"
+    blurb: "the minimal build plus TLS for `https://` inputs"
+    version: 4.0.0-beta.2
+    migration_version: 4.0.0-beta.1
+    gpl_components: null
+    videotoolbox: false
+    checksums:
+      ffmpegkit: 9b1a44ab3d89df9e0a77d152f9cdb64c09b399d20b646eb6d76560b90ee09ad5
+      libavcodec: dae5b958ecba9438e7ed8c034c27147158b09724a75d7c4f65fc357e8bbb7295
+      libavdevice: b8046de7618f5ab028d0c45af02694dabe572ed70534cb405996759b1f3b5846
+      libavfilter: ff8bc2b4e316196b2f27f26f6c5cc077a1616fd0ef1ee8a1c2a91e4507e0c985
+      libavformat: 418558bf65107227e2450ea978d5fc0a45efe835d4d005db30444fd09a60f2f7
+      libavutil: 560b46564f5d9fb8b4aff75a3ebc9b3d3c1fb3db51761d393d7b15d12b33709b
+      libswresample: dca8bf29449e4d1b472db0c062a335f339efe319731593797b9c2b93e906d57e
+      libswscale: 48cf2c742b3af2f3ce0495e18d3968cd9765d66626f21c21dc85162012aed807
+  https-gpl:
+    package: ffmpeg_kit_flutter_new_https_gpl
+    title: "HTTPS GPL"
+    description: "FFmpeg Kit HTTPS-GPL for Flutter. Supports Android, iOS, macOS and Windows platforms."
+    summary: "HTTPS plus GPL codecs"
+    blurb: "the HTTPS build plus the GPL video codecs"
+    version: 4.0.0-beta.2
+    migration_version: 4.0.0-beta.1
+    gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
+    videotoolbox: false
+    checksums:
+      ffmpegkit: 6d380ff802e177910e80eec11d916d093c5ea89f0226a9b3ed2045557ac09a8e
+      libavcodec: ef224ba849786491ebcd5a5afea2f298e32f96ce557ee1e780a52bd6f0418b1e
+      libavdevice: 0b6898b997f8e9774674d0a6088a75884c152f46fa37f1b929f13dff72867786
+      libavfilter: 21f2a0e193e39fdd6467b94ef4ff587640967f63f153bc79362217406bbdd8b7
+      libavformat: 766dd2ed8c7876275c92fe378fd28e32a663e8ab9cf61582d8ec3cd671d0e9a7
+      libavutil: b864cc10926f8992b6f690a796d0d134f73227389ae404024e9c7c099480b678
+      libswresample: 9144a61b8ea18f1f26258994fa2ad38728c8a29ace47c9ebfca9afc53800bf06
+      libswscale: 8320c0c722b61f825eb11dcdeac1501366e37a4212e8edc58081603371e61548
+  audio:
+    package: ffmpeg_kit_flutter_new_audio
+    title: "Audio"
+    description: "FFmpeg Kit Audio for Flutter. Supports Android, iOS, macOS and Windows platforms."
+    summary: "Audio codecs (mp3, opus, vorbis, speex and others)"
+    blurb: "a build focused on audio codecs"
+    version: 4.0.0-beta.2
+    migration_version: 4.0.0-beta.1
+    gpl_components: null
+    videotoolbox: false
+    checksums:
+      ffmpegkit: 7f4c9e8775e3c968e9da768069aedb95a769219e263f912f7fa20511d5b77b80
+      libavcodec: 3db7ab44faf7c2134ce4421c3610daa534afb901a7815d2e4b0ded1209e9f89f
+      libavdevice: 8f8a101a2052726b309fe8d21e06843db91736f1f56ef298d592d5f070353920
+      libavfilter: 4f5cb38ad1f960c0e19bf4a7115852912b3ac791d6878d01c604578e0458100a
+      libavformat: 9957ba741d5904afc0fbb0c1e2b25c6df12d626c552ea0dca54d4ba63587d478
+      libavutil: c5a0a54a37e0e88e04ead708ad0bcde992a4593ea69ed440c2ac532c90757f78
+      libswresample: 52cfaba321b94f381f57edb876b7ec525574ef60566f3b0508829ce0d3225e1c
+      libswscale: d7197e29012e01e7f9d679d501da057703919707c768ea6c465beda32a20d667
+  video:
+    package: ffmpeg_kit_flutter_new_video
+    title: "Video"
+    description: "FFmpeg Kit Video for Flutter. Supports Android, iOS, macOS and Windows platforms."
+    summary: "Video codecs (dav1d, vpx, theora, webp and others)"
+    blurb: "a build focused on video codecs and subtitle rendering"
+    version: 4.0.0-beta.2
+    migration_version: 4.0.0-beta.1
+    gpl_components: null
+    videotoolbox: false
+    checksums:
+      ffmpegkit: 3aa3034d00f9fa572cd07f9302f9b918b3159063f72a195023a5fda7723c0791
+      libavcodec: 9780a56195b1281536719226e6cdab0c86e81457b44ee5ef15201eb764c9d6db
+      libavdevice: 70fbc4cd3da4f077e775ef4fa9169bb66a6baf10f6cb322b7cb11f9219edbc86
+      libavfilter: 29910d11d9f0b64d43338964c2f7e428d34019c8484f049c8b0d2c41520a087b
+      libavformat: 021ff7e4d0337fd4e8a7155fa235f15d4046afd532ccfe6498ca76f3a5e8c129
+      libavutil: bcc732cd136ea2981cfa28829f5a1bb2d018d983a273bd5b3ac8b661f8de779d
+      libswresample: 69ee0740162399f41c55c8cbcc3d2e28a69155c5dc4be06ea52f0c1f33d6fcd1
+      libswscale: 87e913a43ab979c80863c47bbcd4bdeff1eeed707a1eeb3f4ac60ed74a1384e1
+  converter-gpl:
+    package: ffmpeg_kit_flutter_new_converter_gpl
+    title: "Converter GPL"
+    description: "FFmpeg Kit Converter-GPL for Flutter. FFmpeg with x264, x265, LAME, Opus, Vorbis, VP8/VP9, WebP and dav1d. Supports Android, iOS, macOS, Windows and Linux."
+    summary: "Converting between common formats: x264, x265, lame, opus, vorbis, vpx, webp and dav1d (GPL)"
+    blurb: "the encoders that converting between common audio and video formats needs (x264, x265, LAME, Opus, libvorbis, libvpx and libwebp) and the dav1d AV1 decoder, without the rest of the full build"
+    version: 2.0.0-beta.2
+    migration_version: 2.0.0-beta.1
+    gpl_components: "`x264`, `x265`"
+    videotoolbox: true
+    checksums:
+      ffmpegkit: 9c8722cf72fdf40d657698c12981ef112eb59dd0a2912813569bd6f59d989dd1
+      libavcodec: 92dca6f215db99be72c4d812748a7ffe39c95d887035c16d687f4eea8c555b60
+      libavdevice: 41e344a064508602160a0c644434e663bf524c7835ad5fcd84335f15817800ca
+      libavfilter: 6cada6c2bd8cc0b9535bd2fad502962ec01513d1b8f609f2faff33282c87e594
+      libavformat: a28be83c54b1dce66887d1e550a8ec8ba3d861398252700b5515b2884a737b57
+      libavutil: c3e0336f5f72bdba7577e264a278eb1d39710485e37fb443977b652f785866a1
+      libswresample: 0406fba0ac788cf7fa2f1815a7b04f8a9b226052152cd6c7978cca5245da6304
+      libswscale: 9d00755d23df7ed8fe6583c6331f156fa68fef645ab1f41d0e781e3e9cba50f1
+  full:
+    package: ffmpeg_kit_flutter_new_full
+    title: "Full"
+    description: "FFmpeg Kit Full for Flutter. Supports Android, iOS, macOS and Windows platforms."
+    summary: "Every library except the GPL codecs"
+    blurb: "every supported library except the GPL codecs"
+    version: 4.0.0-beta.2
+    migration_version: 4.0.0-beta.1
+    gpl_components: null
+    videotoolbox: true
+    checksums:
+      ffmpegkit: 92cd2e6d44487bfd6eaf02a9ff076975e67970e1377968f5ac247b36482c8ffb
+      libavcodec: 92aa5e9ff62e376642b740b02f593e673594d3ae461cf0d9222a8f7729d7b424
+      libavdevice: 7ecc92dc8f5a09da1838db3b043a418bda09cdb287b29e9824a1c772aeff85cd
+      libavfilter: 3f053750859a48d88e11350557efdff9d73a06a6b2ec50115a2adabda67274da
+      libavformat: 84faa92ebd9e156bfa02f38a318f43db73fc01ccec70586e661d3923edb9994a
+      libavutil: f59242c197cb0b98a21541b6beced3a49d4683dc33f237b40ec36fab9585401e
+      libswresample: 6672bc3213e99c9fc399439a1c82c110339b63ddb4bd864dd77e1becd48713eb
+      libswscale: 43512f2fe3094e768b57719b5a2e4863840277b0ecdbd5bff0f633fc273f9ead
+  full-gpl:
+    package: ffmpeg_kit_flutter_new
+    title: "Full GPL"
+    description: "FFmpeg Kit for Flutter with Full GPL and updated bindings. Supports Android, iOS, macOS and Windows platforms."
+    summary: "Every library, including the GPL codecs"
+    blurb: "every supported library, including the GPL codecs"
+    version: 6.0.0-beta.2
+    migration_version: 6.0.0-beta.1
+    gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
+    videotoolbox: true
+    checksums:
+      ffmpegkit: ead0e83efb7729c3bf12332feba47107e2510282c05c6cf32d842d9a8c28f3a3
+      libavcodec: a4737dee1672dc8f0d0729876141bffc61b76dc7d85ed55c9a06611fc6da0008
+      libavdevice: b57d96b7db4dae7d9b9e9cebf1102ae2b104f44aa20c2062c83f0dfc7ba0fc2d
+      libavfilter: 4bf28e7c3ce7a310bfbeab863a5d3b28e23d562ce06ceb07deb7f0dcf528cfc9
+      libavformat: 7f9fb0fa5a83b654e6e2530df17749fdfdf03e5d311447031e5fedc2d8fb193e
+      libavutil: 17b4394afd51f6880f70353597e91d9b6893eafdb692f7c69e8c84ef322910ee
+      libswresample: 0144dbad05073ac93b4a75b6b6ce30b8d00508afb80d8823d4b8499b1f14f097
+      libswscale: 98d88f6f17b500647705cac44758dfe3686248e3f8baf647a9db650e3d988d59

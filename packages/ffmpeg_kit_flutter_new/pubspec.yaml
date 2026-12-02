@@ -1,0 +1,34 @@
+name: ffmpeg_kit_flutter_new
+description: FFmpeg Kit for Flutter with Full GPL and updated bindings. Supports Android, iOS, macOS and Windows platforms.
+repository: https://github.com/sk3llo/ffmpeg_kit_flutter/tree/master/packages/ffmpeg_kit_flutter_new
+homepage: https://github.com/sk3llo/ffmpeg_kit_flutter
+version: 6.0.0-beta.2
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.antonkarpenko.ffmpegkit
+        pluginClass: FFmpegKitFlutterPlugin
+      ios:
+        pluginClass: FFmpegKitFlutterPlugin
+      macos:
+        pluginClass: FFmpegKitFlutterPlugin
+      windows:
+        pluginClass: FFmpegKitFlutterPlugin
+      linux:
+        pluginClass: FFmpegKitFlutterPlugin
+
+dependencies:
+  ffmpeg_kit_flutter_platform_interface: ^0.2.1
+
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  plugin_platform_interface: ^2.1.8

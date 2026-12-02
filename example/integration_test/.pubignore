@@ -1,6 +1,0 @@
-# The check media and font stay in the repository. Each folder keeps its README.md, so the
-# example's asset entries still find the folder in a published package.
-media/*
-!media/README.md
-fonts/*
-!fonts/README.md

@@ -1,0 +1,42 @@
+probe_rotation_side_data|ffprobe|-v error -select_streams v:0 -show_entries stream_side_data=rotation -of default=nw=1 {in}/rotated_90.mp4|rotation=
+display_rotation_copy|ffmpeg|-hide_banner -nostdin -y -display_rotation 90 -i {in}/h264.mp4 -c copy {out}/display_rotation.mp4|BENCH rc=0
+probe_display_rotation_output|ffprobe|-v error -select_streams v:0 -show_entries stream_side_data=rotation -of default=nw=1 {out}/display_rotation.mp4|rotation=
+version|ffmpeg|-hide_banner -version|ffmpeg version
+theora_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 10 -c:v libtheora -f null -|BENCH rc=0
+xvid_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 10 -c:v libxvid -f null -|BENCH rc=0
+openh264_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 10 -c:v libopenh264 -f null -|BENCH rc=0
+hap_snappy_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 5 -c:v hap -f null -|BENCH rc=0
+vidstab_detect|ffmpeg|-hide_banner -nostdin -i {in}/h264.mp4 -frames:v 30 -vf vidstabdetect=result={out}/vidstab.trf -f null -|BENCH rc=0
+zimg_zscale|ffmpeg|-hide_banner -nostdin -i {in}/h264.mp4 -frames:v 30 -vf zscale=w=640:h=360 -f null -|BENCH rc=0
+freetype_drawtext|ffmpeg|-hide_banner -nostdin -i {in}/h264.mp4 -frames:v 30 -vf drawtext=text=ffmpegkit:fontfile={font} -f null -|BENCH rc=0
+rubberband_tempo|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -t 10 -af rubberband=tempo=1.25 -f null -|BENCH rc=0
+soxr_resample|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -af aresample=resampler=soxr -ar 44100 -f null -|BENCH rc=0
+ilbc_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -ar 8000 -ac 1 -c:a libilbc -f null -|BENCH rc=0
+amrnb_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -ar 8000 -ac 1 -c:a libopencore_amrnb -b:a 12.2k -f null -|BENCH rc=0
+amrwb_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -ar 16000 -ac 1 -c:a libvo_amrwbenc -b:a 23.85k -f null -|BENCH rc=0
+twolame_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -c:a libtwolame -b:a 192k -f null -|BENCH rc=0
+shine_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -c:a libshine -b:a 128k -f null -|BENCH rc=0
+speex_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -ar 16000 -ac 1 -c:a libspeex -f null -|BENCH rc=0
+chromaprint_fingerprint|ffmpeg|-hide_banner -nostdin -y -i {in}/audio.wav -f chromaprint {out}/fingerprint.txt|BENCH rc=0
+png_zlib_encode|ffmpeg|-hide_banner -nostdin -y -i {in}/h264.mp4 -frames:v 1 {out}/frame.png|BENCH rc=0
+dash_mux|ffmpeg|-hide_banner -nostdin -y -i {in}/h264.mp4 -c copy -f dash {out}/manifest.mpd|BENCH rc=0
+dash_demux_libxml2|ffprobe|-v error -show_entries format=format_name -of default=nw=1 {out}/manifest.mpd|format_name=dash
+tls_protocol|ffmpeg|-hide_banner -protocols|^ *https$
+srt_protocol|ffmpeg|-hide_banner -protocols|^ *srt$
+decode_md5_av1_dav1d|ffmpeg|-hide_banner -nostdin -c:v libdav1d -i {in}/av1.mkv -map 0:v -f md5 -|MD5=
+decode_md5_vp9_libvpx|ffmpeg|-hide_banner -nostdin -c:v libvpx-vp9 -i {in}/vp9.webm -map 0:v -f md5 -|MD5=
+decode_md5_vp9_native|ffmpeg|-hide_banner -nostdin -c:v vp9 -i {in}/vp9.webm -map 0:v -f md5 -|MD5=
+decode_md5_hevc|ffmpeg|-hide_banner -nostdin -i {in}/hevc.mp4 -map 0:v -f md5 -|MD5=
+decode_md5_h264|ffmpeg|-hide_banner -nostdin -i {in}/h264.mp4 -map 0:v -f md5 -|MD5=
+untagged_encode_x264|ffmpeg|-hide_banner -nostdin -y -i {in}/src.nut -frames:v 5 -c:v libx264 {out}/untagged.mp4|BENCH rc=0
+untagged_output_color_space|ffprobe|-v error -select_streams v:0 -show_entries stream=color_space -of default=nw=1 {out}/untagged.mp4|color_space=unknown
+x265_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 5 -c:v libx265 -preset ultrafast -f null -|BENCH rc=0
+kvazaar_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 5 -c:v libkvazaar -kvazaar-params preset=ultrafast -f null -|BENCH rc=0
+vpx_vp9_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 5 -c:v libvpx-vp9 -deadline realtime -cpu-used 8 -b:v 4M -f null -|BENCH rc=0
+aom_av1_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 3 -c:v libaom-av1 -usage realtime -cpu-used 8 -b:v 4M -f null -|BENCH rc=0
+webp_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 3 -c:v libwebp -f null -|BENCH rc=0
+opus_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -t 5 -c:a libopus -b:a 128k -f null -|BENCH rc=0
+lame_mp3_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -t 5 -c:a libmp3lame -b:a 192k -f null -|BENCH rc=0
+vorbis_encode|ffmpeg|-hide_banner -nostdin -i {in}/audio.wav -t 5 -c:a libvorbis -q:a 5 -f null -|BENCH rc=0
+subtitles_libass|ffmpeg|-hide_banner -nostdin -i {in}/h264.mp4 -frames:v 10 -vf subtitles={in}/subs.ass:fontsdir={fonts} -f null -|BENCH rc=0
+videotoolbox_h264_encode|ffmpeg|-hide_banner -nostdin -i {in}/src.nut -frames:v 5 -c:v h264_videotoolbox -f null -|BENCH rc=0

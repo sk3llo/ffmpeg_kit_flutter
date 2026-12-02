@@ -1,0 +1,35 @@
+name: example
+description: "FFMPEG example"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  path_provider: ^2.1.5
+  ffmpeg_kit_flutter_new_full:
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/
+    # Inputs, checks and expected results for integration_test/checks*_test.dart.
+    - integration_test/media/
+    - integration_test/fonts/
+    - integration_test/checks/
+    - integration_test/expected/
