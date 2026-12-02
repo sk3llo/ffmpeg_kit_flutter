@@ -44,3 +44,17 @@ dart run tool/generate.dart
 ```
 
 CI runs `dart run tool/generate.dart --check`, which fails when a generated package is out of date.
+
+## Releasing
+
+`tool/release.dart` sets what a release changes: the native release the iOS, macOS, Linux and
+Windows bundles come from, the Android library's Maven version, the SwiftPM checksums, each
+package's version and a CHANGELOG entry. For example, for a 9.1 release:
+
+```bash
+dart run tool/release.dart --check --native 9.1 --maven 3.0.0 --checksums <spm dir> \
+  --version full-gpl=6.0.0 --version min=5.0.0 --changelog <entry.md>
+```
+
+Without `--check` it writes the files and regenerates the eight packages. Each package is then
+published from its folder with `flutter pub publish`.
