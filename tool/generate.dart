@@ -16,11 +16,9 @@ import 'package:yaml/yaml.dart';
 const source = 'ffmpeg_kit_flutter_new';
 const kept = {'CHANGELOG.md'};
 
-/// The source package's name, wherever it doesn't start another package's name: the README links
-/// to every package, and those links must stay as they are.
-final packageName = RegExp(
-  '${source}(?!_(min|https|audio|video|full|converter))',
-);
+/// The source package's name, wherever it isn't another package's name: the README links to
+/// every package, and those links must stay as they are.
+late final RegExp packageName;
 
 /// Text that depends on the variant: file (in the source package) -> templates. Each template is
 /// filled with full-gpl's values, with the package name replaced, to find the text, and with the
@@ -73,6 +71,12 @@ void main(List<String> args) {
       loadYaml(File('tool/variants.yaml').readAsStringSync()) as YamlMap;
   final all = (yaml['variants'] as YamlMap).cast<String, YamlMap>();
   variants = {for (final e in all.entries) e.key: values(e.key, e.value, all)};
+  final others = [
+    for (final v in all.values)
+      if (v['package'] != source)
+        (v['package'] as String).substring(source.length),
+  ]..sort((a, b) => b.length.compareTo(a.length));
+  packageName = RegExp('$source(?!(?:${others.join('|')})(?![A-Za-z0-9_]))');
   final sourceVariant = yaml['source'] as String;
 
   final files = listFiles('packages/$source');
@@ -241,7 +245,7 @@ Map<String, String> values(
     ].join(),
     'package_table': [
       for (final MapEntry(key: name, value: other) in all.entries)
-        '| [`${name == 'full-gpl' ? other['package'] : (other['package'] as String).substring(source.length)}`]'
+        '| [`${other['package'] == source ? source : (other['package'] as String).substring(source.length)}`]'
             '(https://pub.dev/packages/${other['package']})'
             '${name == variant ? ' (this package)' : ''} | ${other['summary']} |\n',
     ].join(),
