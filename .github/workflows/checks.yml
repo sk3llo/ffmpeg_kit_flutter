@@ -1,0 +1,149 @@
+name: checks
+
+# Runs the example's integration tests on every platform with the published FFmpegKit binaries:
+# checks_test.dart (codecs, filters, protocols, containers and sessions, compared with
+# example/integration_test/expected/full-gpl-<platform>.txt), ffmpeg_kit_test.dart and
+# font_directory_test.dart. checks_tls_test.dart needs the network and only warns when it fails.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: android (x86_64 emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      # The example's Gradle (8.10.2) is too old for current Flutter; see ci.yml.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.41.5"
+          cache: true
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: integration tests on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          working-directory: example
+          script: |
+            flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d emulator-5554
+            flutter test integration_test/checks_tls_test.dart -d emulator-5554 || echo "::warning::TLS checks failed on Android"
+
+  macos:
+    name: macos
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d macos
+      - name: TLS checks
+        continue-on-error: true
+        run: flutter test integration_test/checks_tls_test.dart -d macos
+
+  ios:
+    name: ios (simulator)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: boot an iPhone simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, ds in sorted(devices.items(), reverse=True)
+                     if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$udid"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+      # A simulator app launch occasionally hangs; without a limit it holds the job for an hour.
+      - timeout-minutes: 20
+        run: flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d "$SIMULATOR"
+      - name: TLS checks
+        continue-on-error: true
+        run: flutter test integration_test/checks_tls_test.dart -d "$SIMULATOR"
+
+  linux:
+    name: linux
+    # The Linux bundle links against Ubuntu 22.04's sonames (libvpx.so.7, libx265.so.199, …).
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Linux build and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev libjson-glib-dev xvfb \
+            libass9 libfontconfig1 libfreetype6 libgmp10 libgnutls30 libmp3lame0 libopencore-amrnb0 \
+            libopus0 libshine3 libsnappy1v5 libsoxr0 libspeex1 libtheora0 libtwolame0 libvidstab1.1 \
+            libvo-amrwbenc0 libvorbis0a libvorbisenc2 libvpx7 libwebp7 libwebpmux3 libx265-199 \
+            libxml2 libxvidcore4 zlib1g
+      # The example has no Linux project; this run makes one, without committing it.
+      - name: Linux project for the example
+        run: flutter create --platforms=linux --project-name example .
+      - run: xvfb-run -a flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d linux
+      - name: TLS checks
+        continue-on-error: true
+        run: xvfb-run -a flutter test integration_test/checks_tls_test.dart -d linux
+
+  windows:
+    name: windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: example
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d windows
+      - name: TLS checks
+        continue-on-error: true
+        run: flutter test integration_test/checks_tls_test.dart -d windows

@@ -17,3 +17,6 @@
 *.framework binary
 *.xcframework binary
 *.zip binary
+
+# Test media, byte for byte (cp1252.srt has CRLF line endings on purpose).
+example/integration_test/media/** binary

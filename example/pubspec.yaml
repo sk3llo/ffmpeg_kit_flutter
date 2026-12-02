@@ -28,3 +28,8 @@ flutter:
 
   assets:
     - assets/
+    # Inputs, checks and expected results for integration_test/checks*_test.dart.
+    - integration_test/media/
+    - integration_test/fonts/
+    - integration_test/checks/
+    - integration_test/expected/
