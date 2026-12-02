@@ -1,13 +1,21 @@
 name: ci
 
-# Every pull request and push to master: the Dart checks on the oldest Flutter the plugin supports and
-# on the current stable, the script tests, and builds for every platform. The builds download the
+# The generated packages are up to date; the Dart checks of all nine packages on the oldest Flutter the
+# plugin supports and on the current stable; the script tests; and builds for every platform. The builds download the
 # published FFmpegKit bundles (GitHub releases) and AARs (Maven Central); no secrets are needed.
 on:
   pull_request:
   push:
     branches: [master]
+  # All nine packages nightly and on request; pull requests and pushes build and run full-gpl and min.
+  schedule:
+    - cron: "0 3 * * *"
   workflow_dispatch:
+    inputs:
+      all_packages:
+        description: Build and run all nine packages, not only full-gpl and min
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,6 +25,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  generated:
+    name: generated packages are up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get --directory=tool
+      - run: dart run tool/generate.dart --check
+
   static:
     name: analyze, test, dry-run (Flutter ${{ matrix.flutter }})
     runs-on: ubuntu-latest
@@ -24,9 +41,6 @@ jobs:
       fail-fast: false
       matrix:
         flutter: ["3.41.5", stable]
-    defaults:
-      run:
-        working-directory: packages/ffmpeg_kit_flutter_new
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -35,15 +49,24 @@ jobs:
           flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           cache: true
       - run: flutter --version
-      - run: flutter pub get
-      - name: analyze the plugin
-        run: flutter analyze lib test
       # The example imports package:flutter/material.dart, which Flutter 3.47 deprecated; its infos
       # are reported without failing the run.
-      - name: analyze the example
-        run: flutter analyze --no-fatal-infos example
-      - run: flutter test
-      - run: flutter pub publish --dry-run
+      - name: each package
+        run: |
+          failed=""
+          for dir in packages/*/; do
+            echo "::group::$dir"
+            (
+              cd "$dir" &&
+              flutter pub get &&
+              flutter analyze lib test &&
+              flutter analyze --no-fatal-infos example &&
+              flutter test &&
+              flutter pub publish --dry-run
+            ) || failed="$failed $dir"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi
 
   scripts:
     name: script tests (${{ matrix.os }})
@@ -70,11 +93,13 @@ jobs:
           done
 
   build:
-    name: build ${{ matrix.target }}
+    name: build ${{ matrix.target }} (${{ matrix.package }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
+        target: [example-android, example-ios, example-macos, example-windows]
         include:
           # The example's Android project uses Gradle 8.10.2, below what Flutter 3.50 accepts (9.3.1),
           # so it builds with the oldest supported Flutter; new-app covers current Flutter.
@@ -107,18 +132,20 @@ jobs:
           flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           cache: true
       - name: build
-        working-directory: packages/ffmpeg_kit_flutter_new/example
+        working-directory: packages/${{ matrix.package }}/example
         shell: bash
         run: flutter build ${{ matrix.build }}
 
   # A new app made by current Flutter, depending on the plugin by path: what most users build. It
   # also covers Linux, which the example has no project for.
   new-app:
-    name: build a new ${{ matrix.platform }} app on current Flutter
+    name: build a new ${{ matrix.platform }} app on current Flutter (${{ matrix.package }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
+        platform: [android, linux]
         include:
           - platform: android
             build: apk --debug
@@ -145,7 +172,7 @@ jobs:
         run: |
           flutter create --platforms=${{ matrix.platform }} --project-name app app
           cd app
-          flutter pub add "$(sed -n 's/^name: //p' ../plugin/packages/ffmpeg_kit_flutter_new/pubspec.yaml)" --path ../plugin/packages/ffmpeg_kit_flutter_new
+          flutter pub add "$(sed -n 's/^name: //p' ../plugin/packages/${{ matrix.package }}/pubspec.yaml)" --path ../plugin/packages/${{ matrix.package }}
       - name: build
         working-directory: app
         run: flutter build ${{ matrix.build }}

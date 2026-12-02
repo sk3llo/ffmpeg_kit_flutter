@@ -8,7 +8,15 @@ on:
   pull_request:
   push:
     branches: [master]
+  # All nine packages nightly and on request; pull requests and pushes build and run full-gpl and min.
+  schedule:
+    - cron: "0 3 * * *"
   workflow_dispatch:
+    inputs:
+      all_packages:
+        description: Build and run all nine packages, not only full-gpl and min
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -19,7 +27,11 @@ concurrency:
 
 jobs:
   android:
-    name: android (x86_64 emulator)
+    name: android (x86_64 emulator) (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -47,18 +59,22 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          working-directory: packages/ffmpeg_kit_flutter_new/example
+          working-directory: packages/${{ matrix.package }}/example
           script: |
             flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d emulator-5554
             flutter test integration_test/checks_tls_test.dart -d emulator-5554 || echo "::warning::TLS checks failed on Android"
 
   macos:
-    name: macos
+    name: macos (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
     runs-on: macos-latest
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: packages/ffmpeg_kit_flutter_new/example
+        working-directory: packages/${{ matrix.package }}/example
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -71,12 +87,16 @@ jobs:
         run: flutter test integration_test/checks_tls_test.dart -d macos
 
   ios:
-    name: ios (simulator)
+    name: ios (simulator) (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
     runs-on: macos-latest
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: packages/ffmpeg_kit_flutter_new/example
+        working-directory: packages/${{ matrix.package }}/example
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -100,13 +120,17 @@ jobs:
         run: flutter test integration_test/checks_tls_test.dart -d "$SIMULATOR"
 
   linux:
-    name: linux
+    name: linux (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
     # The Linux bundle links against Ubuntu 22.04's sonames (libvpx.so.7, libx265.so.199, …).
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: packages/ffmpeg_kit_flutter_new/example
+        working-directory: packages/${{ matrix.package }}/example
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -130,12 +154,16 @@ jobs:
         run: xvfb-run -a flutter test integration_test/checks_tls_test.dart -d linux
 
   windows:
-    name: windows
+    name: windows (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: packages/ffmpeg_kit_flutter_new/example
+        working-directory: packages/${{ matrix.package }}/example
         shell: bash
     steps:
       - uses: actions/checkout@v4
