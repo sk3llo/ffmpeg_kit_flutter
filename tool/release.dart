@@ -88,7 +88,7 @@ void applyTemplates(
   }
 }
 
-/// The value of [key] in [variant]'s block of variants.yaml.
+/// Sets [key] from [from] to [to] in [variant]'s block of variants.yaml; a missing key or value is a problem.
 void setVariantValue(String variant, String key, String from, String to) {
   const path = 'tool/variants.yaml';
   final text = read(path);
