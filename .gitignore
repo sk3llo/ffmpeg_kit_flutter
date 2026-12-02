@@ -1,0 +1,3 @@
+# The generator's own Dart package.
+tool/.dart_tool/
+tool/pubspec.lock

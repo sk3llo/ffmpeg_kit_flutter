@@ -1,0 +1,9 @@
+name: ffmpeg_kit_flutter_tool
+description: Generates the eight variant packages from packages/ffmpeg_kit_flutter_new.
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  yaml: ^3.1.3
