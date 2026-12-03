@@ -128,15 +128,14 @@ jobs:
           flutter test ${{ env.DEVICE_CHECKS }} -d "$SIMULATOR" || status=$?
           touch "$GITHUB_WORKSPACE/ios-checks-finished"
           exit "$status"
-      # The hung `flutter test` outlives the step and goes on to its other test files on this simulator,
-      # alongside the retry. Stop it, then reboot the simulator to clear its app and log stream.
+      # The hung `flutter test` outlives the step and would go on to its other test files on this
+      # simulator, alongside the retry, so stop it first. Leave the simulator running: its hung app
+      # doesn't affect the retry, and the first app launch after a boot is the likeliest to hang.
       - name: device checks, after a hang
         if: steps.checks.outcome != 'success' && hashFiles('ios-checks-finished') == ''
         timeout-minutes: 25
         run: |
           pkill -KILL -f "flutter_tools.snapshot.*-d $SIMULATOR" || true
-          xcrun simctl shutdown "$SIMULATOR" || true
-          xcrun simctl bootstatus "$SIMULATOR" -b
           flutter test ${{ env.DEVICE_CHECKS }} -d "$SIMULATOR"
       - name: device checks failed
         if: steps.checks.outcome != 'success' && hashFiles('ios-checks-finished') != ''
