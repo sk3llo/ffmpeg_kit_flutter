@@ -97,6 +97,8 @@ jobs:
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}/example
+    env:
+      DEVICE_CHECKS: integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -113,25 +115,28 @@ jobs:
                      if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")))')
           xcrun simctl bootstatus "$udid" -b
           echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
-      # A launched app occasionally never reports its VM service, and Flutter waits for it without a
-      # limit. A run that hits the limit runs once more on a rebooted simulator; a run that
-      # finishes, passing or failing, doesn't.
+      # Flutter can miss the VM service address that a launched app logs, and then waits for it
+      # without a limit (flutter/flutter#181771). A run that hits the step's limit runs once more; a
+      # run that finishes, passing or failing, doesn't. Remove the retry once stable Flutter includes
+      # flutter/flutter#193142.
       - name: device checks
         id: checks
         timeout-minutes: 20
         continue-on-error: true
         run: |
           status=0
-          flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d "$SIMULATOR" || status=$?
+          flutter test ${{ env.DEVICE_CHECKS }} -d "$SIMULATOR" || status=$?
           touch "$GITHUB_WORKSPACE/ios-checks-finished"
           exit "$status"
+      # The hung run's flutter process outlives the step and keeps reading the simulator's log, which
+      # would hand it the retry's app. Rebooting the simulator ends that log stream.
       - name: device checks, after a hang
         if: steps.checks.outcome != 'success' && hashFiles('ios-checks-finished') == ''
         timeout-minutes: 25
         run: |
-          xcrun simctl shutdown "$SIMULATOR"
+          xcrun simctl shutdown "$SIMULATOR" || true
           xcrun simctl bootstatus "$SIMULATOR" -b
-          flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d "$SIMULATOR"
+          flutter test ${{ env.DEVICE_CHECKS }} -d "$SIMULATOR"
       - name: device checks failed
         if: steps.checks.outcome != 'success' && hashFiles('ios-checks-finished') != ''
         run: exit 1
