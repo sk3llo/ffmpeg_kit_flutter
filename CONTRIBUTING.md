@@ -26,12 +26,18 @@ From a package's folder:
 
 ```bash
 flutter test
-cd example && flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart -d <device>
+cd example
+flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d <device>
 ```
 
 `checks_test.dart` runs the codec, filter, protocol and container checks and compares each result
 with `example/integration_test/expected/<variant>-<platform>.txt`, so a library that appears or
 disappears fails it.
+
+On Windows, a deep checkout can make the example fail to link with `LNK1104: cannot open file
+…_plugin.dll`: the linker's intermediate files pass Windows' 260-character path limit.
+converter-gpl, with the longest package name, hits it first. Copy the package, without
+`example/build`, to a short folder, as CI does with `C:\p`, and build the example there.
 
 Pull requests build and run full-gpl and min on every platform. All nine packages run nightly, and
 on request from the Actions tab (`workflow_dispatch`, `all_packages`).
