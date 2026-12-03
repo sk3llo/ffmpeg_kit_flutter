@@ -161,12 +161,17 @@ jobs:
         package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
     runs-on: windows-latest
     timeout-minutes: 60
+    # Runs from a copy at C:\p: under packages/<name>/example the linker's intermediate paths for the
+    # longest package names pass Windows' 260-character limit (LNK1104).
     defaults:
       run:
-        working-directory: packages/${{ matrix.package }}/example
+        working-directory: C:/p/example
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - name: copy the package to a short path
+        working-directory: ${{ github.workspace }}
+        run: cp -r packages/${{ matrix.package }} /c/p
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
