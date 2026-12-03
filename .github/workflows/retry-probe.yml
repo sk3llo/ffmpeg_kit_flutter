@@ -1,0 +1,35 @@
+# Temporary: runs the step logic of checks.yml's iOS retry on a Linux runner, for a hung, a failing
+# and a passing first attempt.
+name: retry probe
+on:
+  push:
+    branches: [ci/ios-simulator-retry]
+jobs:
+  probe:
+    name: probe (${{ matrix.case }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [hang, fail, pass]
+    steps:
+      - name: device checks
+        id: checks
+        timeout-minutes: 1
+        continue-on-error: true
+        run: |
+          status=0
+          case "${{ matrix.case }}" in
+            hang) sleep 300 || status=$? ;;
+            fail) false || status=$? ;;
+            pass) true || status=$? ;;
+          esac
+          touch "$GITHUB_WORKSPACE/ios-checks-finished"
+          exit "$status"
+      - name: device checks, after a hang
+        if: steps.checks.outcome != 'success' && hashFiles('ios-checks-finished') == ''
+        run: echo "retry ran"
+      - name: device checks failed
+        if: steps.checks.outcome != 'success' && hashFiles('ios-checks-finished') != ''
+        run: exit 1
