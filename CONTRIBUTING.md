@@ -45,13 +45,19 @@ on request from the Actions tab (`workflow_dispatch`, `all_packages`).
 ## Releasing
 
 `tool/release.dart` sets what a release changes: the native release the iOS, macOS, Linux and
-Windows bundles come from, the Android library's Maven version, the SwiftPM checksums, each
-package's version and a CHANGELOG entry. For example, for a 9.1 release:
+Windows bundles come from, the SHA-256 of the archives the packages download from it, the Android
+library's Maven version, the SwiftPM checksums, each package's version and a CHANGELOG entry. For
+example, for a 9.1 release:
 
 ```bash
-dart run tool/release.dart --check --native 9.1 --maven 3.0.0 --checksums <spm dir> \
+dart run tool/release.dart --check --native 9.1 --digests --maven 3.0.0 --checksums <spm dir> \
   --version full-gpl=6.0.0 --version min=5.0.0 --changelog <entry.md>
 ```
+
+`--digests` reads each archive's SHA-256 from its GitHub release, so upload the native release's
+assets first. The packages refuse a download with another SHA-256, so a replaced asset fails the
+build rather than reaching an app. Before publishing, `dart run tool/release.dart --check --digests`
+should report no file to change.
 
 Without `--check` it writes the files and regenerates the eight packages and `README.md`. Each
 package is then published from its folder with `flutter pub publish`.

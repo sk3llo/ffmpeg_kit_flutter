@@ -1,11 +1,14 @@
 // Points the nine packages at a new release, then regenerates the eight variant packages.
 //
-//   dart run tool/release.dart [--check] [--native <name>] [--maven <version>]
+//   dart run tool/release.dart [--check] [--native <name>] [--maven <version>] [--digests]
 //       [--checksums <dir>] [--version <variant>=<version> ...] [--changelog <file>]
 //
 //   --native     the native release of the iOS, macOS, Linux and Windows bundles (9.1-beta.1):
-//                the GitHub releases <name>-<variant>
+//                the GitHub releases <name>-<variant>. A new one needs --digests.
 //   --maven      the Android library's version on Maven Central (3.0.0-beta02)
+//   --digests    the SHA-256 of the iOS, macOS, Linux and Windows archive in each of those
+//                releases, which GitHub records when an asset is uploaded. GITHUB_TOKEN or
+//                GH_TOKEN, if set, authenticates the requests.
 //   --checksums  a folder with <variant>/checksums.json, the SwiftPM checksums of each variant's
 //                XCFramework zips (build_spm_artifacts.sh writes them)
 //   --version    a package's pub.dev version, once per package that changes
@@ -14,8 +17,8 @@
 //                already starts with that version is left alone.
 //   --check      print what would change, and change nothing
 //
-// The native release, the Maven version and full-gpl's version and checksums are set in
-// packages/ffmpeg_kit_flutter_new; the other packages' versions and checksums in
+// The native release, the Maven version and full-gpl's version, checksums and digests are set in
+// packages/ffmpeg_kit_flutter_new; the other packages' versions, checksums and digests in
 // tool/variants.yaml. Every template below must match, so a file that has drifted stops the run
 // before anything is written.
 import 'dart:convert';
@@ -56,6 +59,31 @@ const swiftFiles = [
   'ios/ffmpeg_kit_flutter_new/Package.swift',
   'macos/ffmpeg_kit_flutter_new/Package.swift',
 ];
+
+/// The archives the packages download from a native release, by their key under `archives` in
+/// variants.yaml: the full-gpl file that pins the SHA-256, its line there, and the asset's name.
+const archives = {
+  'ios': (
+    'scripts/setup_ios.sh',
+    'ZIP_SHA256="{sha256}"',
+    'ffmpeg-kit-ios-{variant}-{native}.zip',
+  ),
+  'macos': (
+    'scripts/setup_macos.sh',
+    'ZIP_SHA256="{sha256}"',
+    'ffmpeg-kit-macos-{variant}-{native}.zip',
+  ),
+  'linux': (
+    'linux/CMakeLists.txt',
+    'set(FFMPEGKIT_SHA256 "{sha256}")',
+    'ffmpeg-kit-linux-x86_64-{variant}-{native}.tar.gz',
+  ),
+  'windows': (
+    'windows/CMakeLists.txt',
+    'set(FFMPEGKIT_SHA256 "{sha256}")',
+    'ffmpeg-kit-windows-x86_64-{variant}-{native}.zip',
+  ),
+};
 
 final files = <String, String>{};
 final problems = <String>[];
@@ -116,6 +144,41 @@ void setVariantValue(String variant, String key, String from, String to) {
   );
 }
 
+/// The SHA-256 that GitHub recorded for each asset of the release [tag], by asset name.
+Future<Map<String, String>> releaseDigests(String tag) async {
+  final client = HttpClient();
+  try {
+    final request = await client.getUrl(
+      Uri.https(
+        'api.github.com',
+        '/repos/sk3llo/ffmpeg_kit_flutter/releases/tags/$tag',
+      ),
+    );
+    request.headers.set('Accept', 'application/vnd.github+json');
+    final token =
+        Platform.environment['GITHUB_TOKEN'] ??
+        Platform.environment['GH_TOKEN'];
+    if (token != null && token.isNotEmpty) {
+      request.headers.set('Authorization', 'Bearer $token');
+    }
+    final response = await request.close();
+    final body = await response.transform(utf8.decoder).join();
+    if (response.statusCode != 200) {
+      problems.add('GitHub release $tag: HTTP ${response.statusCode}');
+      return {};
+    }
+    return {
+      for (final asset
+          in ((jsonDecode(body) as Map)['assets'] as List).cast<Map>())
+        if (asset['digest'] case final String digest
+            when digest.startsWith('sha256:'))
+          asset['name'] as String: digest.substring('sha256:'.length),
+    };
+  } finally {
+    client.close();
+  }
+}
+
 String option(List<String> args, String name) {
   final i = args.indexOf(name);
   if (i < 0) return '';
@@ -126,13 +189,13 @@ String option(List<String> args, String name) {
 Never usage(String message) {
   stderr.writeln(
     '$message\n\nusage: dart run tool/release.dart [--check] [--native <name>] '
-    '[--maven <version>] [--checksums <dir>] [--version <variant>=<version> ...] '
-    '[--changelog <file>]',
+    '[--maven <version>] [--digests] [--checksums <dir>] '
+    '[--version <variant>=<version> ...] [--changelog <file>]',
   );
   exit(2);
 }
 
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   Directory.current = File.fromUri(Platform.script).parent.parent.path;
   final check = args.contains('--check');
   final yaml =
@@ -149,6 +212,8 @@ void main(List<String> args) {
   ).firstMatch(read('$source/android/build.gradle'))![1]!;
   final newNative = option(args, '--native').ifEmpty(native);
   final newMaven = option(args, '--maven').ifEmpty(maven);
+  final digests = args.contains('--digests');
+  if (newNative != native && !digests) usage('a new --native needs --digests');
   applyTemplates(nativeTemplates, native, newNative);
   applyTemplates(mavenTemplates, maven, newMaven);
 
@@ -198,6 +263,39 @@ void main(List<String> args) {
               '("$lib", "$sum")',
             );
           }
+        }
+      }
+    }
+  }
+
+  if (digests) {
+    for (final MapEntry(key: variant, value: v) in variants.entries) {
+      final tag = '$newNative-$variant';
+      final published = await releaseDigests(tag);
+      final have = (v['archives'] as YamlMap).cast<String, String>();
+      for (final MapEntry(key: platform, value: (file, line, asset))
+          in archives.entries) {
+        final name = asset
+            .replaceAll('{variant}', variant)
+            .replaceAll('{native}', newNative);
+        final sum = published[name];
+        final old = have[platform];
+        if (sum == null || old == null) {
+          problems.add(
+            sum == null
+                ? 'release $tag has no $name with a SHA-256'
+                : 'tool/variants.yaml: $variant has no archives.$platform',
+          );
+          continue;
+        }
+        if (sum == old) continue;
+        setVariantValue(variant, platform, old, sum);
+        if (variant == sourceVariant) {
+          replace(
+            '$source/$file',
+            line.replaceAll('{sha256}', old),
+            line.replaceAll('{sha256}', sum),
+          );
         }
       }
     }

@@ -95,6 +95,9 @@ message(STATUS "FFmpegKit prebuilt dir: ${FFMPEGKIT_PREBUILT_DIR} (arch: ${FFMPE
 # release's libraries until `flutter clean`.
 set(FFMPEGKIT_PACKAGE "https-gpl")
 set(FFMPEGKIT_VERSION "9.1-beta.1")
+# The SHA-256 of that release's x86_64 zip, the only Windows architecture it has. A download with
+# another one is refused.
+set(FFMPEGKIT_SHA256 "2f08974deb04805454b368df7dd930a0045e92bdf0e05864e78d83df239362c6")
 set(FFMPEGKIT_LOCAL_DIR "" CACHE PATH "Path to a locally-built bundle (dir containing bin/ [+ include/]) to use instead of downloading")
 
 # Allow pointing at a local bundle via the environment too, so it can be set
@@ -176,6 +179,15 @@ if(NOT "${FFMPEGKIT_HAVE}" STREQUAL "${FFMPEGKIT_WANT}")
     if(NOT FFMPEGKIT_DOWNLOAD_CODE EQUAL 0)
       file(REMOVE "${FFMPEGKIT_ZIP_PATH}")
       message(FATAL_ERROR "Failed to download FFmpegKit (${FFMPEGKIT_PACKAGE}): ${FFMPEGKIT_DOWNLOAD_MSG}")
+    endif()
+    # file(DOWNLOAD ... EXPECTED_HASH) reports a mismatch without stopping the configure;
+    # message(FATAL_ERROR) stops it before anything is unpacked.
+    file(SHA256 "${FFMPEGKIT_ZIP_PATH}" FFMPEGKIT_ZIP_SHA256)
+    if(NOT FFMPEGKIT_ZIP_SHA256 STREQUAL FFMPEGKIT_SHA256)
+      file(REMOVE "${FFMPEGKIT_ZIP_PATH}")
+      message(FATAL_ERROR
+        "${FFMPEGKIT_DOWNLOAD_URL} has SHA-256 ${FFMPEGKIT_ZIP_SHA256}, but this plugin "
+        "version expects ${FFMPEGKIT_SHA256}. Nothing was installed.")
     endif()
     execute_process(
       COMMAND ${CMAKE_COMMAND} -E tar xf "${FFMPEGKIT_ZIP_PATH}"

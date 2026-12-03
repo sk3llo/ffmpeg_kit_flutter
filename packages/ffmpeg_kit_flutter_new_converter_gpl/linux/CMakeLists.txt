@@ -72,6 +72,8 @@ set(FFMPEGKIT_PREBUILT_DIR "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-kit")
 # release's libraries until `flutter clean`.
 set(FFMPEGKIT_PACKAGE "converter-gpl")
 set(FFMPEGKIT_VERSION "9.1-beta.1")
+# The SHA-256 of that release's tarball. A download with another one is refused.
+set(FFMPEGKIT_SHA256 "b5ab6f5d46a59e7b4e02bea599079d691c04abf8bb6415552b8e88be92afeee9")
 set(FFMPEGKIT_LOCAL_DIR "" CACHE PATH "Path to a locally-built bundle (a dir containing lib/) to use instead of downloading")
 
 if(NOT FFMPEGKIT_LOCAL_DIR AND DEFINED ENV{FFMPEGKIT_LOCAL_DIR})
@@ -132,6 +134,15 @@ if(NOT "${FFMPEGKIT_HAVE}" STREQUAL "${FFMPEGKIT_WANT}")
         "The Linux bundles are built by ffmpeg-kit's linux-variant-builds.yml; if they "
         "are not yet attached to release ${FFMPEGKIT_RELEASE_TAG}, build locally and set "
         "FFMPEGKIT_LOCAL_DIR to <ffmpeg-kit>/prebuilt/bundle-linux/ffmpeg-kit.")
+    endif()
+    # file(DOWNLOAD ... EXPECTED_HASH) reports a mismatch without stopping the configure;
+    # message(FATAL_ERROR) stops it before anything is unpacked.
+    file(SHA256 "${FFMPEGKIT_TAR_PATH}" FFMPEGKIT_TAR_SHA256)
+    if(NOT FFMPEGKIT_TAR_SHA256 STREQUAL FFMPEGKIT_SHA256)
+      file(REMOVE "${FFMPEGKIT_TAR_PATH}")
+      message(FATAL_ERROR
+        "${FFMPEGKIT_DOWNLOAD_URL} has SHA-256 ${FFMPEGKIT_TAR_SHA256}, but this plugin "
+        "version expects ${FFMPEGKIT_SHA256}. Nothing was installed.")
     endif()
     execute_process(
       COMMAND ${CMAKE_COMMAND} -E tar xzf "${FFMPEGKIT_TAR_PATH}"
