@@ -134,8 +134,14 @@ jobs:
           channel: stable
           flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           cache: true
+      # Under packages/<name>/example the linker's intermediate paths for the longest package names
+      # pass Windows' 260-character limit (LNK1104), so Windows builds from a copy at C:\p.
+      - name: copy the package to a short path
+        if: matrix.target == 'example-windows'
+        shell: bash
+        run: cp -r packages/${{ matrix.package }} /c/p
       - name: build
-        working-directory: packages/${{ matrix.package }}/example
+        working-directory: ${{ matrix.target == 'example-windows' && 'C:/p/example' || format('packages/{0}/example', matrix.package) }}
         shell: bash
         run: flutter build ${{ matrix.build }}
 
