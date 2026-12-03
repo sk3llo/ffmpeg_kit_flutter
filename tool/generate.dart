@@ -1,13 +1,14 @@
-// Generates packages/ffmpeg_kit_flutter_new_<variant> for the eight variants from
-// packages/ffmpeg_kit_flutter_new (full-gpl) and tool/variants.yaml.
+// Generates packages/ffmpeg_kit_flutter_new_<variant> for the eight variants, and the repository's
+// README.md, from packages/ffmpeg_kit_flutter_new (full-gpl) and tool/variants.yaml.
 //
 //   dart pub get --directory=tool         once
-//   dart run tool/generate.dart           regenerate the eight packages
+//   dart run tool/generate.dart           regenerate the eight packages and README.md
 //   dart run tool/generate.dart --check   fail if any of them differs from what it would generate
 //
 // A generated package is the full-gpl package with its name replaced, and the values that belong
 // to a variant replaced by the rules below. Its CHANGELOG.md is its own and never touched.
-// LICENSE.GPLv3 is left out of the packages without GPL components.
+// LICENSE.GPLv3 is left out of the packages without GPL components. README.md is full-gpl's
+// README with the edits in rootReadmeEdits, which describe the plugin rather than one package.
 import 'dart:convert';
 import 'dart:io';
 
@@ -60,6 +61,74 @@ const rules = {
     'The plugin is licensed under LGPL 3.0. {license_note}\n',
   ],
 };
+
+/// Edits that turn full-gpl's README into the repository's: template filled with full-gpl's
+/// values -> replacement. An edit that no longer matches stops the generator.
+const rootReadmeEdits = {
+  '# FFmpegKit for Flutter: {title}\n': '# FFmpegKit for Flutter\n',
+  'license-{license_badge}-blue)](LICENSE)':
+      'license-LGPL--3.0%20%2F%20GPL--3.0-blue)](packages/{package}/LICENSE)',
+  '`{package}` is the **{title}** variant: {blurb}. See [Choosing a package](#choosing-a-package) for the alternatives.':
+      'It is published as nine packages with the same Dart API, which differ in the libraries they '
+      'bundle: see [Choosing a package](#choosing-a-package).',
+  'Requires Flutter 3.41 or later.\n':
+      'Requires Flutter 3.41 or later. Add the package you [chose](#choosing-a-package). The '
+      'examples here use `{package}`, the {title} one; with another package, use its name in the '
+      'dependency and the imports.\n',
+  '\n## Migrating from ': '''
+
+## Depending on a package through git
+
+Each package is in its own folder under [`packages/`](packages) on `master`:
+
+```yaml
+dependencies:
+  ffmpeg_kit_flutter_new_min:
+    git:
+      url: https://github.com/sk3llo/ffmpeg_kit_flutter
+      path: packages/ffmpeg_kit_flutter_new_min
+```
+
+The branches each package used to live on (`min`, `https-gpl`, …) are no longer updated.
+`release-8.1/<branch>` still carries the 8.1 line.
+
+## Migrating from ''',
+  '(https://pub.dev/packages/{package}) (this package)':
+      '(https://pub.dev/packages/{package}) ({variant})',
+  '-{variant}` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/':
+      '-<variant>` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases?q=',
+  '-{variant}) the first time': ') the first time',
+  'licenses/{package}/': 'licenses/<package>/',
+  'The plugin is licensed under LGPL 3.0. {license_note}\n':
+      'The plugin is licensed under LGPL 3.0. The `-gpl` packages, `{package}` among them, also '
+      'include GPL 3.0 components ({gpl_components}), so an application that uses one is '
+      'distributed under GPL 3.0.\n',
+  '\n## Support\n': '''
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how the packages are generated from one another, and
+how a release is made.
+
+## Support
+''',
+};
+
+String rootReadme(String readme, Map<String, String> values) {
+  var result = readme;
+  for (final MapEntry(key: template, value: replacement)
+      in rootReadmeEdits.entries) {
+    final find = fill(template, values);
+    if (!result.contains(find)) {
+      throw StateError(
+        'packages/$source/README.md no longer contains the text for the README.md edit '
+        '"$template" in tool/generate.dart:\n$find',
+      );
+    }
+    result = result.replaceAll(find, fill(replacement, values));
+  }
+  return result;
+}
 
 late final Map<String, Map<String, String>> variants;
 
@@ -118,6 +187,19 @@ void main(List<String> args) {
     stdout.writeln(
       'packages/$package: ${changed.length} files written or removed',
     );
+  }
+  final readme = rootReadme(
+    File('packages/$source/README.md').readAsStringSync(),
+    variants[sourceVariant]!,
+  );
+  if (File('README.md').readAsStringSync() != readme) {
+    if (check) {
+      stderr.writeln('README.md differs');
+      differing++;
+    } else {
+      File('README.md').writeAsStringSync(readme);
+      stdout.writeln('README.md written');
+    }
   }
   if (check && differing > 0) {
     stderr.writeln(
@@ -231,6 +313,7 @@ Map<String, String> values(
     'version': v['version'] as String,
     'migration_version': v['migration_version'] as String,
     'gpl': '${gplComponents != null}',
+    'gpl_components': gplComponents ?? '',
     'license_badge': gplComponents != null ? 'GPL--3.0' : 'LGPL--3.0',
     'license_note': gplComponents != null
         ? 'This package also includes GPL 3.0 components ($gplComponents), so an application '
