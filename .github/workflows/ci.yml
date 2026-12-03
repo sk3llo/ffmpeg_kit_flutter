@@ -80,9 +80,9 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            tests: test_apple_setup.sh test_desktop_cmake_release.sh
+            tests: test_apple_setup.sh test_desktop_cmake_release.sh test_desktop_cmake_download.sh
           - os: ubuntu-latest
-            tests: test_linux_library_loading.sh test_desktop_cmake_release.sh
+            tests: test_linux_library_loading.sh test_desktop_cmake_release.sh test_desktop_cmake_download.sh
     steps:
       - uses: actions/checkout@v4
       - name: run
