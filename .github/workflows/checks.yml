@@ -84,6 +84,7 @@ jobs:
       - run: flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d macos
       - name: TLS checks
         continue-on-error: true
+        timeout-minutes: 10
         run: flutter test integration_test/checks_tls_test.dart -d macos
 
   ios:
@@ -151,6 +152,7 @@ jobs:
       - run: xvfb-run -a flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d linux
       - name: TLS checks
         continue-on-error: true
+        timeout-minutes: 10
         run: xvfb-run -a flutter test integration_test/checks_tls_test.dart -d linux
 
   windows:
@@ -179,4 +181,5 @@ jobs:
       - run: flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d windows
       - name: TLS checks
         continue-on-error: true
+        timeout-minutes: 10
         run: flutter test integration_test/checks_tls_test.dart -d windows
