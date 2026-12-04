@@ -13,6 +13,11 @@ class FakeNative {
 
   final Map<int, Map<String, Object?>> sessions = {};
   final List<int> executed = [];
+
+  /// Log and statistics messages the native side still holds, per session.
+  final Map<int, int> inTransmit = {};
+
+  final Map<int, Map<String, Object?>> _evicted = {};
   MockStreamHandlerEventSink? _sink;
   int _nextId = 1;
 
@@ -40,19 +45,33 @@ class FakeNative {
         return _create(1, (args['arguments'] as List).cast<String>());
       case 'ffprobeSession':
         return _create(2, (args['arguments'] as List).cast<String>());
+      case 'mediaInformationSession':
+        return _create(3, (args['arguments'] as List).cast<String>());
       case 'getSession':
+        if (_evicted.containsKey(id)) {
+          throw PlatformException(
+            code: 'SESSION_NOT_FOUND',
+            message: 'Session not found.',
+          );
+        }
         return sessions[id];
       case 'asyncFFmpegSessionExecute':
       case 'asyncFFprobeSessionExecute':
+      case 'asyncMediaInformationSessionExecute':
         executed.add(id!);
-        sessions[id]!['state'] = SessionState.running.index;
+        sessions[id]!
+          ..['state'] = SessionState.running.index
+          ..['startTime'] =
+              DateTime(2026, 12, 1, 0, 0, 1).millisecondsSinceEpoch;
         return null;
+      case 'getMediaInformation':
+        return sessions[id]?['mediaInformation'];
       case 'abstractSessionGetState':
         return sessions[id]?['state'];
       case 'abstractSessionGetReturnCode':
         return sessions[id]?['returnCode'];
       case 'messagesInTransmit':
-        return 0;
+        return inTransmit[id] ?? 0;
       case 'abstractSessionThereAreAsynchronousMessagesInTransmit':
         return false;
       default:
@@ -96,14 +115,32 @@ class FakeNative {
 
   /// Marks the session finished with [returnCode] and sends its completion
   /// event. A session that ran to its end is completed whatever its return
-  /// code; only an exception makes it failed.
-  void complete(int sessionId, int returnCode) {
-    sessions[sessionId]!
+  /// code; only an exception makes it failed. The event carries only the
+  /// session id, as on Linux and Windows, unless [wholeSession] is set, as on
+  /// Android, iOS and macOS.
+  void complete(
+    int sessionId,
+    int returnCode, {
+    Map<String, Object?>? mediaInformation,
+    bool wholeSession = false,
+  }) {
+    final session = (sessions[sessionId] ?? _evicted[sessionId])!
       ..['state'] = SessionState.completed.index
       ..['returnCode'] = returnCode;
+    if (mediaInformation != null) {
+      session['mediaInformation'] = mediaInformation;
+    }
     _send({
-      'FFmpegKitCompleteCallbackEvent': {'sessionId': sessionId},
+      'FFmpegKitCompleteCallbackEvent':
+          wholeSession ? {...session} : {'sessionId': sessionId},
     });
+  }
+
+  /// Drops the session from the history while it keeps running, the way the
+  /// native side does once 10 newer sessions push it out. Looking it up then
+  /// fails with SESSION_NOT_FOUND, as on Android, iOS, macOS and Windows.
+  void evict(int sessionId) {
+    _evicted[sessionId] = sessions.remove(sessionId)!;
   }
 
   void _send(Object event) {
@@ -118,8 +155,8 @@ class FakeNative {
   }
 }
 
-/// Lets queued events and the futures they start (the completion callback
-/// looks the session up through the method channel) run to the end.
+/// Lets queued events, and the method-channel calls they start, run to the
+/// end.
 Future<void> settle() async {
   for (var i = 0; i < 10; i++) {
     await Future<void>.delayed(Duration.zero);

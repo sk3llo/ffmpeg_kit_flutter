@@ -276,10 +276,12 @@ class FFmpegKitConfig {
   static Future<void> asyncFFmpegExecute(FFmpegSession ffmpegSession) async {
     try {
       await init();
+      FFmpegKitFactory.addActiveSession(ffmpegSession);
       return await _platform.ffmpegKitConfigAsyncFFmpegExecute(
         ffmpegSession.getSessionId(),
       );
     } on PlatformException catch (e, stack) {
+      FFmpegKitFactory.removeActiveSession(ffmpegSession.getSessionId());
       print("Plugin asyncFFmpegExecute error: ${e.message}");
       return Future.error("asyncFFmpegExecute failed.", stack);
     }
@@ -294,10 +296,12 @@ class FFmpegKitConfig {
   static Future<void> asyncFFprobeExecute(FFprobeSession ffprobeSession) async {
     try {
       await init();
+      FFmpegKitFactory.addActiveSession(ffprobeSession);
       return await _platform.ffmpegKitConfigAsyncFFprobeExecute(
         ffprobeSession.getSessionId(),
       );
     } on PlatformException catch (e, stack) {
+      FFmpegKitFactory.removeActiveSession(ffprobeSession.getSessionId());
       print("Plugin asyncFFprobeExecute error: ${e.message}");
       return Future.error("asyncFFprobeExecute failed.", stack);
     }
@@ -316,11 +320,15 @@ class FFmpegKitConfig {
   ]) async {
     try {
       await init();
+      FFmpegKitFactory.addActiveSession(mediaInformationSession);
       return await _platform.ffmpegKitConfigAsyncGetMediaInformationExecute(
         mediaInformationSession.getSessionId(),
         waitTimeout,
       );
     } on PlatformException catch (e, stack) {
+      FFmpegKitFactory.removeActiveSession(
+        mediaInformationSession.getSessionId(),
+      );
       print("Plugin asyncGetMediaInformationExecute error: ${e.message}");
       return Future.error("asyncGetMediaInformationExecute failed.", stack);
     }

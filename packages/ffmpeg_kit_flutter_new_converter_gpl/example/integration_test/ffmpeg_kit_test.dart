@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:ffmpeg_kit_flutter_new_converter_gpl/ffmpeg_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ffmpeg_kit_flutter_new_converter_gpl/ffmpeg_kit_config.dart';
+import 'package:ffmpeg_kit_flutter_new_converter_gpl/ffmpeg_session.dart';
 import 'package:ffmpeg_kit_flutter_new_converter_gpl/ffprobe_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_converter_gpl/return_code.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,5 +51,33 @@ void main() {
     final streams = info!.getStreams();
     expect(streams, isNotEmpty);
     expect(streams.first.getCodec(), 'mpeg4');
+  });
+
+  // More sessions than the session history holds (10), each running for about
+  // 2 s, so the first ones leave the history before they complete.
+  testWidgets('every executeAsync session gets its complete callback, once',
+      (tester) async {
+    const count = 12;
+    final started = <FFmpegSession>[];
+    final completed = <FFmpegSession>[];
+    final allCompleted = Completer<void>();
+    for (var i = 0; i < count; i++) {
+      started.add(await FFmpegKit.executeAsync(
+        '-hide_banner -re -f lavfi -i sine=duration=2 -f null -',
+        (session) {
+          completed.add(session);
+          if (completed.length == count && !allCompleted.isCompleted) {
+            allCompleted.complete();
+          }
+        },
+      ));
+    }
+
+    await allCompleted.future.timeout(const Duration(seconds: 60));
+    await Future<void>.delayed(const Duration(seconds: 1));
+    expect(completed, hasLength(count));
+    for (final session in started) {
+      expect(completed, contains(same(session)));
+    }
   });
 }
