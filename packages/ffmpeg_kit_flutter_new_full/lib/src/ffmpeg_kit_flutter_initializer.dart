@@ -23,7 +23,6 @@ import 'package:ffmpeg_kit_flutter_platform_interface/ffmpeg_kit_flutter_platfor
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../arch_detect.dart';
 import '../ffmpeg_kit_config.dart';
 import '../ffmpeg_session.dart';
 import '../ffmpeg_session_complete_callback.dart';
@@ -34,7 +33,6 @@ import '../log_callback.dart';
 import '../log_redirection_strategy.dart';
 import '../media_information_session.dart';
 import '../media_information_session_complete_callback.dart';
-import '../packages.dart';
 import '../session.dart';
 import '../statistics.dart';
 import '../statistics_callback.dart';
@@ -48,14 +46,19 @@ class FFmpegKitInitializer {
 
   static FFmpegKitInitializer _instance = new FFmpegKitInitializer();
 
-  static bool _initialized = false;
+  static Future<void>? _setup;
 
   static Future<bool> initialize() async {
-    if (!_initialized) {
-      _initialized = true;
-      await _instance._initialize();
+    final setup = _setup ??= _instance._initialize();
+    try {
+      await setup;
+    } catch (_) {
+      if (identical(_setup, setup)) {
+        _setup = null;
+      }
+      rethrow;
     }
-    return _initialized;
+    return true;
   }
 
   void _onEvent(dynamic event) {
@@ -332,22 +335,33 @@ class FFmpegKitInitializer {
     }
   }
 
+  bool _listeningToEvents = false;
+
+  // Runs again after a failure, so it listens to the event channel only once.
+  // It must not call the public methods: they await initialize(), which waits
+  // for this setup to finish.
   Future<void> _initialize() async {
     debugPrint("Loading ffmpeg-kit-flutter.");
 
-    _eventChannel.receiveBroadcastStream().listen(_onEvent, onError: _onError);
+    if (!_listeningToEvents) {
+      _eventChannel
+          .receiveBroadcastStream()
+          .listen(_onEvent, onError: _onError);
+      _listeningToEvents = true;
+    }
 
     final logLevel = await _getLogLevel();
     if (logLevel != null) {
-      FFmpegKitConfig.setLogLevel(logLevel);
+      FFmpegKitFactory.setLogLevel(logLevel);
     }
 
     final version = FFmpegKitFactory.getVersion();
-    final platform = await FFmpegKitConfig.getPlatform();
-    final arch = await ArchDetect.getArch();
-    final packageName = await Packages.getPackageName();
-    await FFmpegKitConfig.enableRedirection();
-    final isLTSPostfix = (await FFmpegKitConfig.isLTSBuild()) ? "-lts" : "";
+    final platform = await _platform.ffmpegKitConfigGetPlatform();
+    final arch = await _platform.archDetectGetArch();
+    final packageName = await _platform.getPackageName();
+    await _platform.ffmpegKitConfigEnableRedirection();
+    final isLTS = await _platform.ffmpegKitConfigIsLTSBuild();
+    final isLTSPostfix = isLTS == true ? "-lts" : "";
 
     final fullVersion = "$platform-$packageName-$arch-$version$isLTSPostfix";
     print("Loaded ffmpeg-kit-flutter-$fullVersion.");

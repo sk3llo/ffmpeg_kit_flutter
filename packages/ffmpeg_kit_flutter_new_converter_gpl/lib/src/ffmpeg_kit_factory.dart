@@ -20,6 +20,7 @@
 import '../abstract_session.dart';
 import '../ffmpeg_session_complete_callback.dart';
 import '../ffprobe_session_complete_callback.dart';
+import '../level.dart';
 import '../log.dart';
 import '../log_callback.dart';
 import '../log_redirection_strategy.dart';
@@ -40,6 +41,7 @@ final statisticsCallbackMap = new Map<int, StatisticsCallback>();
 final logRedirectionStrategyMap = new Map<int, LogRedirectionStrategy>();
 
 class FFmpegKitFactory {
+  static int _logLevel = Level.avLogTrace;
   static LogCallback? _logCallback;
   static StatisticsCallback? _statisticsCallback;
   static FFmpegSessionCompleteCallback? _ffmpegSessionCompleteCallback;
@@ -103,6 +105,12 @@ class FFmpegKitFactory {
   }
 
   static String getVersion() => "8.0.0";
+
+  static int getLogLevel() => _logLevel;
+
+  static void setLogLevel(int logLevel) {
+    _logLevel = logLevel;
+  }
 
   static LogRedirectionStrategy? getLogRedirectionStrategy(int? sessionId) =>
       logRedirectionStrategyMap[sessionId];
