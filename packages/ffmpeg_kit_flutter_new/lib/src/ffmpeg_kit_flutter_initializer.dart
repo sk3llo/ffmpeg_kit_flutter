@@ -232,18 +232,23 @@ class FFmpegKitInitializer {
 
   void _processCompleteCallbackEvent(Map<dynamic, dynamic> event) {
     final int sessionId = event["sessionId"];
-    final Session? started = FFmpegKitFactory.removeActiveSession(sessionId);
+    final AbstractSession? started =
+        FFmpegKitFactory.removeActiveSession(sessionId);
     // Android, iOS and macOS send the whole session; Linux and Windows send
-    // its id, so it's looked up. Only a session the history has dropped falls
-    // back to the object made when it started, which has no start time or
-    // media information.
+    // its id, so it's looked up, which fails once the history has dropped it.
     final Future<Session?> found = event.containsKey("createTime")
         ? Future<Session?>.value(FFmpegKitFactory.mapToSession(event))
-        : FFmpegKitConfig.getSession(sessionId)
-            .catchError((Object _) => null)
-            .then((Session? session) => session ?? started);
+        : FFmpegKitConfig.getSession(sessionId).catchError((Object _) => null);
 
-    found.then((Session? session) {
+    found.then((Session? current) {
+      if (started != null && current != null) {
+        started.setStartTime(current.getStartTime());
+        if (started is MediaInformationSession &&
+            current is MediaInformationSession) {
+          started.setMediaInformation(current.getMediaInformation());
+        }
+      }
+      final Session? session = started ?? current;
       if (session != null) {
         if (session.isFFmpeg()) {
           final ffmpegSession = session as FFmpegSession;

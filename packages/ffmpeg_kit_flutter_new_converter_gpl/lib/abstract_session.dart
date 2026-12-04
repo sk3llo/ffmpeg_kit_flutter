@@ -259,6 +259,10 @@ abstract class AbstractSession extends Session {
   /// Returns session start time.
   DateTime? getStartTime() => this._startTime;
 
+  /// The plugin calls this when the session completes: the start time is read
+  /// when the object is made, before the session runs.
+  void setStartTime(DateTime? startTime) => this._startTime = startTime;
+
   /// Returns session end time.
   Future<DateTime?> getEndTime() async {
     try {
