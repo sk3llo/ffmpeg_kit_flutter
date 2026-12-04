@@ -22,10 +22,11 @@
 # signature). Otherwise the test could not tell a fixed setup script from a
 # broken one.
 #
-# It also covers the optional download check (issue #174). With
-# FFMPEG_KIT_{MACOS,IOS}_SHA256 set, setup must install the zip only when its
-# SHA-256 matches, and leave no ./Frameworks otherwise. Without the variable
-# it must not check a digest at all.
+# It also covers the download check. Setup must install a zip only when its
+# SHA-256 is the one pinned in the script (ZIP_SHA256), or the one in
+# FFMPEG_KIT_{MACOS,IOS}_SHA256 when that is set (issue #174), and leave no
+# ./Frameworks otherwise. The test zips go through the variable; a copy of the
+# script that pins the clean zip's SHA-256 shows the pinned value is checked.
 #
 # And the dSYMs that zips carry from 8.1.3 on: each tree has a
 # <name>.framework.dSYM beside each framework, and setup must install every
@@ -145,16 +146,19 @@ dsym_problems() {
 }
 
 # run_setup <platform> <case> [sha256 [run]] installs the <case> zip into
-# $WORK/run-<platform>-<run>/pod; <run> defaults to <case>. SETUP_PATH, when
-# set, is the PATH the setup script runs with.
+# $WORK/run-<platform>-<run>/pod; <run> defaults to <case>. <sha256> goes in
+# FFMPEG_KIT_{MACOS,IOS}_SHA256: the zip's own when it is left out, while an
+# empty value leaves the script's pinned one in force. SETUP_PATH, when set, is
+# the PATH the setup script runs with; SETUP_DIR, the folder it is taken from.
 run_setup() {
-  local P="$1" C="$2" SHA="${3:-}" R="$WORK/run-$1-${4:-$2}"
+  local P="$1" C="$2" R="$WORK/run-$1-${4:-$2}" SHA
+  SHA="${3-$(shasum -a 256 "$WORK/$P-$C.zip" | awk '{print $1}')}"
   rm -rf "$R"
   mkdir -p "$R/pod"
   if [ "$P" = "macos" ]; then
-    (cd "$R/pod" && PATH="${SETUP_PATH:-$PATH}" FFMPEG_KIT_MACOS_URL="file://$WORK/$P-$C.zip" FFMPEG_KIT_MACOS_SHA256="$SHA" /bin/bash "$SCRIPTS/setup_macos.sh") > "$R/log" 2>&1
+    (cd "$R/pod" && PATH="${SETUP_PATH:-$PATH}" FFMPEG_KIT_MACOS_URL="file://$WORK/$P-$C.zip" FFMPEG_KIT_MACOS_SHA256="$SHA" /bin/bash "${SETUP_DIR:-$SCRIPTS}/setup_macos.sh") > "$R/log" 2>&1
   else
-    (cd "$R/pod" && PATH="${SETUP_PATH:-$PATH}" FFMPEG_KIT_IOS_URL="file://$WORK/$P-$C.zip" FFMPEG_KIT_IOS_SHA256="$SHA" /bin/bash "$SCRIPTS/setup_ios.sh") > "$R/log" 2>&1
+    (cd "$R/pod" && PATH="${SETUP_PATH:-$PATH}" FFMPEG_KIT_IOS_URL="file://$WORK/$P-$C.zip" FFMPEG_KIT_IOS_SHA256="$SHA" /bin/bash "${SETUP_DIR:-$SCRIPTS}/setup_ios.sh") > "$R/log" 2>&1
   fi
 }
 
@@ -278,19 +282,24 @@ for P in macos ios; do
     pass "$P/nodsym: setup installs the frameworks, with no dSYMs"
   fi
 
-  # The optional SHA-256 check (#174), on the clean zip.
+  # The SHA-256 check, on the clean zip.
   SHA="$(shasum -a 256 "$WORK/$P-clean.zip" | awk '{print $1}')"
   VAR="FFMPEG_KIT_$(printf '%s' "$P" | tr '[:lower:]' '[:upper:]')_SHA256"
-  if grep -q "SHA-256" "$WORK/run-$P-clean/log"; then
-    fail "$P: setup checked a SHA-256 without $VAR"
+  refuses "$P" sha-pinned "" "does not match the SHA-256 this plugin version pins" \
+    "without $VAR, setup refuses a zip with another SHA-256 than the one it pins"
+  mkdir -p "$WORK/pin-$P"
+  sed "s/^ZIP_SHA256=\"[0-9a-f]*\"\$/ZIP_SHA256=\"$SHA\"/" "$SCRIPTS/setup_$P.sh" > "$WORK/pin-$P/setup_$P.sh"
+  if grep -qx "ZIP_SHA256=\"$SHA\"" "$WORK/pin-$P/setup_$P.sh"; then
+    SETUP_DIR="$WORK/pin-$P" verifies "$P" sha-pinned-ok "" \
+      "without $VAR, setup accepts the zip when the script pins its SHA-256"
   else
-    pass "$P: setup checks no SHA-256 without $VAR"
+    fail "$P: setup_$P.sh has no ZIP_SHA256=\"<sha256>\" line for the test to pin the zip's SHA-256 in"
   fi
   verifies "$P" sha-ok "$SHA" "setup accepts the zip's SHA-256 in $VAR"
   verifies "$P" sha-prefixed "sha256:$(printf '%s' "$SHA" | tr '[:lower:]' '[:upper:]')" \
     "setup accepts it in upper case with a sha256: prefix"
   refuses "$P" sha-wrong "$(printf '%064d' 0)" "does not match $VAR" \
-    "setup refuses a zip with another SHA-256"
+    "setup refuses a zip with another SHA-256 in $VAR"
   refuses "$P" sha-malformed "abc123" "is not a SHA-256 digest" "setup refuses a malformed $VAR"
   if grep -q "Downloading" "$WORK/run-$P-sha-malformed/log"; then
     fail "$P: setup downloaded the zip before refusing a malformed $VAR"

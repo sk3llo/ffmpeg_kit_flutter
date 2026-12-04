@@ -16,8 +16,9 @@
 #     must be present afterwards.
 #   * Restricted networks (behind a firewall / in a blocked region) can point
 #     FFMPEG_KIT_IOS_URL at a reachable mirror of the release zip.
-#   * FFMPEG_KIT_IOS_SHA256, when set, is the SHA-256 the downloaded zip must
-#     have, whichever URL it came from. On a mismatch nothing is unpacked.
+#   * The downloaded zip must have the SHA-256 in ZIP_SHA256, whichever URL it
+#     came from; FFMPEG_KIT_IOS_SHA256 replaces it, for a mirror that serves
+#     another zip. On a mismatch nothing is unpacked.
 #
 # Zips from 8.1.3 on carry <name>.framework.dSYM beside each framework. It is
 # installed as Frameworks/<name>.dSYMs/<name>.framework.dSYM, where CocoaPods
@@ -33,10 +34,11 @@ set -euo pipefail
 
 VERSION="9.1-beta.1"
 VARIANT="min-gpl"
+ZIP_SHA256="a03c4b9fbc32e49e4b8a076bfdd38387ceaad0f21cf570c380093021cdc4f15d"
 DEFAULT_URL="https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/${VERSION}-${VARIANT}/ffmpeg-kit-ios-${VARIANT}-${VERSION}.zip"
 IOS_URL="${FFMPEG_KIT_IOS_URL:-$DEFAULT_URL}"
 # Lower-cased, without the "sha256:" prefix GitHub prints in front of a digest.
-IOS_SHA256="$(printf '%s' "${FFMPEG_KIT_IOS_SHA256:-}" | tr '[:upper:]' '[:lower:]')"
+IOS_SHA256="$(printf '%s' "${FFMPEG_KIT_IOS_SHA256:-$ZIP_SHA256}" | tr '[:upper:]' '[:lower:]')"
 IOS_SHA256="${IOS_SHA256#sha256:}"
 
 FRAMEWORKS="ffmpegkit libavcodec libavdevice libavfilter libavformat libavutil libswresample libswscale"
@@ -81,7 +83,7 @@ fail() {  # <reason> [no-network-help]
   exit 1
 }
 
-if [ -n "$IOS_SHA256" ] && ! printf '%s' "$IOS_SHA256" | grep -qE '^[0-9a-f]{64}$'; then
+if ! printf '%s' "$IOS_SHA256" | grep -qE '^[0-9a-f]{64}$'; then
   fail "FFMPEG_KIT_IOS_SHA256 is not a SHA-256 digest (64 hexadecimal characters)." no-network-help
 fi
 
@@ -106,16 +108,16 @@ fi
 
 # Reject empty / truncated / non-zip payloads before trusting them.
 [ -s "$WORK/frameworks.zip" ] || fail "The downloaded file is empty."
-if [ -n "$IOS_SHA256" ]; then
-  ACTUAL_SHA256="$(sha256_of "$WORK/frameworks.zip")" ||
-    fail "Could not compute the downloaded file's SHA-256 (tried shasum, sha256sum and openssl)." no-network-help
-  if [ "$ACTUAL_SHA256" != "$IOS_SHA256" ]; then
-    fail "The downloaded file's SHA-256 does not match FFMPEG_KIT_IOS_SHA256.
+ACTUAL_SHA256="$(sha256_of "$WORK/frameworks.zip")" ||
+  fail "Could not compute the downloaded file's SHA-256 (tried shasum, sha256sum and openssl)." no-network-help
+if [ "$ACTUAL_SHA256" != "$IOS_SHA256" ]; then
+  EXPECTED_FROM="the SHA-256 this plugin version pins"
+  [ -z "${FFMPEG_KIT_IOS_SHA256:-}" ] || EXPECTED_FROM="FFMPEG_KIT_IOS_SHA256"
+  fail "The downloaded file's SHA-256 does not match $EXPECTED_FROM.
     expected: $IOS_SHA256
     actual:   $ACTUAL_SHA256" no-network-help
-  fi
-  echo "[ffmpeg_kit_flutter]   SHA-256 verified: $ACTUAL_SHA256"
 fi
+echo "[ffmpeg_kit_flutter]   SHA-256 verified: $ACTUAL_SHA256"
 if ! unzip -tq "$WORK/frameworks.zip" >/dev/null 2>&1; then
   fail "The downloaded file is not a valid zip (likely a partial download or an error page)."
 fi

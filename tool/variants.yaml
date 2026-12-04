@@ -1,7 +1,8 @@
 # Per-package values for tool/generate.dart. packages/ffmpeg_kit_flutter_new (full-gpl) is edited
 # by hand; the generator derives the other eight packages from it and these values. The order is
 # the README's "Choosing a package" table. `checksums` are the SwiftPM checksums of the variant's
-# XCFramework zips, which iOS and macOS share.
+# XCFramework zips, which iOS and macOS share. `archives` are the SHA-256 of the zips and tarball
+# that the CocoaPods setup scripts and the Linux and Windows CMakeLists.txt download.
 
 source: full-gpl
 
@@ -25,6 +26,11 @@ variants:
       libavutil: 4b622d17971ea6a46974c0d1117cd53ea03ca2aa5ab79b6c3c2e4987d57ffa46
       libswresample: b70a23e79bd3adf186d3afad9d412edd785cda091e898778387e29584aa4c36e
       libswscale: 72b50b79625edde0937a3b4fe8ce6781caa5cf5a81ded9fa2829f5a75a2c6afc
+    archives:
+      ios: 263cd5be7ebff81fb50076bf0e77f1ee042d8f0aefe65e93d20211874534ce94
+      macos: 28e4662b6914917d6ee149cace29537e58562fbed1fd9507882ad1624b6e4f98
+      linux: fe42727185780178f04d0b4220aac1c6970657407e19d0f35f9cf62d89c5305d
+      windows: 170b557b01f6e9092a34a696c13fa3fa7d302825ccbec51d0c348bf315cc504d
   min-gpl:
     package: ffmpeg_kit_flutter_new_min_gpl
     title: "Minimal GPL"
@@ -44,6 +50,11 @@ variants:
       libavutil: 700fd120adfbeb2847eaf20e7e8da14d55b0d56c2454590e0dc62d06c18767f1
       libswresample: 93c1745f3e559b8e3a27420df3a997dd5c6ac8b442e3cd3f3d34cd476c450ebe
       libswscale: be0f315f16d99231e4d4358429fe804f342acdefad779af167495841f3f4072b
+    archives:
+      ios: a03c4b9fbc32e49e4b8a076bfdd38387ceaad0f21cf570c380093021cdc4f15d
+      macos: 9f24a4e7b5adc2477c49ef00fcda3645b2918e1232bbb79e0f73a6a72fd209b1
+      linux: 7aa182d9ae528cc5315043096d5004e72c162122d3e53b8e4127a1a7b8018871
+      windows: a349ca26f6e02c13a10fe05ccd9a54fc2f766ba7c09a665973bc9a68148d1c29
   https:
     package: ffmpeg_kit_flutter_new_https
     title: "HTTPS"
@@ -63,6 +74,11 @@ variants:
       libavutil: 560b46564f5d9fb8b4aff75a3ebc9b3d3c1fb3db51761d393d7b15d12b33709b
       libswresample: dca8bf29449e4d1b472db0c062a335f339efe319731593797b9c2b93e906d57e
       libswscale: 48cf2c742b3af2f3ce0495e18d3968cd9765d66626f21c21dc85162012aed807
+    archives:
+      ios: 7527e155b6b90a645d4154974613d9e630952af04d441d648ea7fcf695dbe479
+      macos: aad28702820e1820145672ef9569f6e2442bcb67a9c90e8b2d4cc500d713cd37
+      linux: 94ebf0213105d3cda49bfe4f4248039e7a385378161ad22c35e2f6aa190d358b
+      windows: f194fc838f5c5042fef026aaa4344ae694de260139ea80de52028961ff156798
   https-gpl:
     package: ffmpeg_kit_flutter_new_https_gpl
     title: "HTTPS GPL"
@@ -82,6 +98,11 @@ variants:
       libavutil: b864cc10926f8992b6f690a796d0d134f73227389ae404024e9c7c099480b678
       libswresample: 9144a61b8ea18f1f26258994fa2ad38728c8a29ace47c9ebfca9afc53800bf06
       libswscale: 8320c0c722b61f825eb11dcdeac1501366e37a4212e8edc58081603371e61548
+    archives:
+      ios: 1adbd7262f43fef71f0d20570e4c897e0957af077fbccff64bca807df7401948
+      macos: 209c74e79af37926a8961cdc50d56b586ac831dbd21f0711c5752278abe258c5
+      linux: c2fadd1e48c01ecfe919820c512798a7330a40f1dbf657cd78f6c477745e5805
+      windows: 2f08974deb04805454b368df7dd930a0045e92bdf0e05864e78d83df239362c6
   audio:
     package: ffmpeg_kit_flutter_new_audio
     title: "Audio"
@@ -101,6 +122,11 @@ variants:
       libavutil: c5a0a54a37e0e88e04ead708ad0bcde992a4593ea69ed440c2ac532c90757f78
       libswresample: 52cfaba321b94f381f57edb876b7ec525574ef60566f3b0508829ce0d3225e1c
       libswscale: d7197e29012e01e7f9d679d501da057703919707c768ea6c465beda32a20d667
+    archives:
+      ios: 79388542c8ced5e48bd76a149ce83dd9f380e98842e5183ad495f07e30c25ce7
+      macos: 6cbc6d579bd59285c45154425e3d731ffdc83885b5431b2df590e4105ae15fb4
+      linux: 9f62f1ada77a99c97e238e2a156f5f84085e30cab583154ae4fdef22eb0f2bfd
+      windows: fbc16876c55e2a4b8dcceea8f06ec43f2cef37b1dc6f22793190f4e7ab320623
   video:
     package: ffmpeg_kit_flutter_new_video
     title: "Video"
@@ -120,6 +146,11 @@ variants:
       libavutil: bcc732cd136ea2981cfa28829f5a1bb2d018d983a273bd5b3ac8b661f8de779d
       libswresample: 69ee0740162399f41c55c8cbcc3d2e28a69155c5dc4be06ea52f0c1f33d6fcd1
       libswscale: 87e913a43ab979c80863c47bbcd4bdeff1eeed707a1eeb3f4ac60ed74a1384e1
+    archives:
+      ios: 7121f945ba476c2eda8e9c368cc4b3917b7eff8564ed4c77d444be4f8b6414ee
+      macos: 5fddda0495484816f1d50345ca846e442f794df012edeae494703b9c5cbbe7ba
+      linux: d2e823d9cae87b2b0927c816bb6648f936391c87bb1cdc247ce03c05a7c2065f
+      windows: 5d33d72bbed50603c37cc86c569b9b03b15bbef36f1f583c3e674d4f71357ad7
   converter-gpl:
     package: ffmpeg_kit_flutter_new_converter_gpl
     title: "Converter GPL"
@@ -139,6 +170,11 @@ variants:
       libavutil: c3e0336f5f72bdba7577e264a278eb1d39710485e37fb443977b652f785866a1
       libswresample: 0406fba0ac788cf7fa2f1815a7b04f8a9b226052152cd6c7978cca5245da6304
       libswscale: 9d00755d23df7ed8fe6583c6331f156fa68fef645ab1f41d0e781e3e9cba50f1
+    archives:
+      ios: b9a2f1b0c1b6beb6e184607926cc960daac8c759532a47b975c15aed278ef14a
+      macos: d8c26b9b5b7a5afd9ac3150e1a8504acf97b8132571b1efdc431a4aa4b06732c
+      linux: b5ab6f5d46a59e7b4e02bea599079d691c04abf8bb6415552b8e88be92afeee9
+      windows: 224615c72d0dc17385650135fb8cd3047a1601703a34a42f72a833ba2790485c
   full:
     package: ffmpeg_kit_flutter_new_full
     title: "Full"
@@ -158,6 +194,11 @@ variants:
       libavutil: f59242c197cb0b98a21541b6beced3a49d4683dc33f237b40ec36fab9585401e
       libswresample: 6672bc3213e99c9fc399439a1c82c110339b63ddb4bd864dd77e1becd48713eb
       libswscale: 43512f2fe3094e768b57719b5a2e4863840277b0ecdbd5bff0f633fc273f9ead
+    archives:
+      ios: f81480e875e1d0fde30a701689deb7fa82f710b4ad6663abc7bd727bd0ab70ce
+      macos: 35d2dbbaf04d60fdb71940ea6252c35aecf420768db543b70e1e682e9b0bf212
+      linux: 51b9bea7e224dcbdea476566a018009113693e1562a987d16498ce62a9d337dc
+      windows: 1392a2526ed0ab6001456411c892890d7b1e8df3d2b58fa5d7aa4f3b6b97ec03
   full-gpl:
     package: ffmpeg_kit_flutter_new
     title: "Full GPL"
@@ -177,3 +218,8 @@ variants:
       libavutil: 17b4394afd51f6880f70353597e91d9b6893eafdb692f7c69e8c84ef322910ee
       libswresample: 0144dbad05073ac93b4a75b6b6ce30b8d00508afb80d8823d4b8499b1f14f097
       libswscale: 98d88f6f17b500647705cac44758dfe3686248e3f8baf647a9db650e3d988d59
+    archives:
+      ios: bc37fdebb0134cd89ca13c86f67d7c1444eb12b89099250221cedbf7a36dcbd4
+      macos: 1a89fd9ec092d6539daca2487e24604c55254859a6bffe96dee03147d4b97ec8
+      linux: 05eb0f4beca0f2557a027888376d9563c68b67209c6ba3407990570df7a76a19
+      windows: 3061d6ba4d15230a6ed46d5ae722c3ad9477b8b0c5f4a0fe68f6e760fa76585f

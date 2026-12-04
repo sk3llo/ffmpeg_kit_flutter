@@ -15,7 +15,7 @@ This is a maintained fork of [FFmpegKit](https://github.com/arthenica/ffmpeg-kit
 - One Dart API for Android, iOS, macOS, Windows (x86_64) and Linux (x86_64).
 - Prebuilt native libraries for every platform, so nothing is compiled during your build.
 - Android Storage Access Framework (SAF) URIs can be used directly as inputs and outputs.
-- iOS and macOS integrate through Swift Package Manager, with checksum-pinned XCFrameworks, or through CocoaPods, which can check the download's SHA-256.
+- iOS and macOS integrate through Swift Package Manager, with checksum-pinned XCFrameworks, or through CocoaPods, which checks the download against a pinned SHA-256.
 
 ## Installation
 
@@ -169,15 +169,15 @@ The table lists the system and external libraries enabled in each package's Andr
 
 With Swift Package Manager, Xcode downloads the XCFrameworks and checks them against the checksums pinned in the package.
 
-With CocoaPods, `pod install` downloads the prebuilt frameworks as a zip from the [`9.1-beta.1-https` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1-beta.1-https) the first time it installs the plugin. To have that download checked, set `FFMPEG_KIT_IOS_SHA256` (or `FFMPEG_KIT_MACOS_SHA256`) to the zip's SHA-256 before running `pod install`. The release page shows the SHA-256 of each file. A zip with another SHA-256 is refused and nothing is installed. Frameworks that are already installed are not downloaded or checked again. A plugin version with new frameworks downloads a different zip, so update the value when you upgrade to one.
+With CocoaPods, `pod install` downloads the prebuilt frameworks as a zip from the [`9.1-beta.1-https` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1-beta.1-https) the first time it installs the plugin, and checks it against the SHA-256 pinned in the package. A zip with another SHA-256 is refused and nothing is installed. Frameworks that are already installed are not downloaded or checked again.
 
-If your network cannot reach GitHub, mirror the zip and set `FFMPEG_KIT_IOS_URL` (or `FFMPEG_KIT_MACOS_URL`) to the mirror's address. The SHA-256 check applies to a mirror too.
+If your network cannot reach GitHub, mirror the zip and set `FFMPEG_KIT_IOS_URL` (or `FFMPEG_KIT_MACOS_URL`) to the mirror's address. The SHA-256 check applies to a mirror too. To install a different zip, set `FFMPEG_KIT_IOS_SHA256` (or `FFMPEG_KIT_MACOS_SHA256`) to its SHA-256 as well.
 
 With either package manager, the frameworks come with their dSYMs, so Xcode puts them in your app's archives and crash reports symbolicate inside FFmpeg.
 
 ### Windows
 
-Prebuilt FFmpeg 9.1 libraries are downloaded into your application's build directory the first time you build. To build against a locally built bundle instead, set `FFMPEGKIT_LOCAL_DIR` (as an environment variable or a CMake cache variable) to the bundle directory before running `flutter run` or `flutter build windows`.
+Prebuilt FFmpeg 9.1 libraries are downloaded into your application's build directory the first time you build, and checked against the SHA-256 pinned in the package. To build against a locally built bundle instead, set `FFMPEGKIT_LOCAL_DIR` (as an environment variable or a CMake cache variable) to the bundle directory before running `flutter run` or `flutter build windows`.
 
 The bundle's license notices are installed next to your executable in `licenses/ffmpeg_kit_flutter_new_https/`. See [License](#license).
 

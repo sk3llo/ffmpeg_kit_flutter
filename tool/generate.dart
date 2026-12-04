@@ -41,10 +41,19 @@ const rules = {
     '{checksums}',
     '.library(name: "{product}"',
   ],
-  'linux/CMakeLists.txt': ['set(FFMPEGKIT_PACKAGE "{variant}")'],
-  'windows/CMakeLists.txt': ['set(FFMPEGKIT_PACKAGE "{variant}")'],
-  'scripts/setup_ios.sh': ['VARIANT="{variant}"'],
-  'scripts/setup_macos.sh': ['VARIANT="{variant}"'],
+  'linux/CMakeLists.txt': [
+    'set(FFMPEGKIT_PACKAGE "{variant}")',
+    'set(FFMPEGKIT_SHA256 "{archive_linux}")',
+  ],
+  'windows/CMakeLists.txt': [
+    'set(FFMPEGKIT_PACKAGE "{variant}")',
+    'set(FFMPEGKIT_SHA256 "{archive_windows}")',
+  ],
+  'scripts/setup_ios.sh': ['VARIANT="{variant}"', 'ZIP_SHA256="{archive_ios}"'],
+  'scripts/setup_macos.sh': [
+    'VARIANT="{variant}"',
+    'ZIP_SHA256="{archive_macos}"',
+  ],
   'example/integration_test/support/checks.dart': [
     "const variant = '{variant}';",
   ],
@@ -303,7 +312,10 @@ Map<String, String> values(
   final package = v['package'] as String;
   final gplComponents = v['gpl_components'] as String?;
   final checksums = (v['checksums'] as YamlMap).cast<String, String>();
+  final archives = (v['archives'] as YamlMap).cast<String, String>();
   return {
+    for (final MapEntry(key: platform, value: sha256) in archives.entries)
+      'archive_$platform': sha256,
     'variant': variant,
     'package': package,
     'product': package.replaceAll('_', '-'),

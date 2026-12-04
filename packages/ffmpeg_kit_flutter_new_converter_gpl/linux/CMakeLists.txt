@@ -72,6 +72,8 @@ set(FFMPEGKIT_PREBUILT_DIR "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-kit")
 # release's libraries until `flutter clean`.
 set(FFMPEGKIT_PACKAGE "converter-gpl")
 set(FFMPEGKIT_VERSION "9.1-beta.1")
+# The SHA-256 of that release's tarball. A download with another one is refused.
+set(FFMPEGKIT_SHA256 "b5ab6f5d46a59e7b4e02bea599079d691c04abf8bb6415552b8e88be92afeee9")
 set(FFMPEGKIT_LOCAL_DIR "" CACHE PATH "Path to a locally-built bundle (a dir containing lib/) to use instead of downloading")
 
 if(NOT FFMPEGKIT_LOCAL_DIR AND DEFINED ENV{FFMPEGKIT_LOCAL_DIR})
@@ -89,11 +91,13 @@ set(FFMPEGKIT_LIB_DIR "${FFMPEGKIT_PREBUILT_DIR}/ffmpeg-kit/lib")
 
 # Marker recording what is installed, so switching variant or pointing at a
 # local bundle forces a clean re-fetch instead of mixing two variants' .so files.
+# It holds the pinned SHA-256 too, so a bundle unpacked by an older plugin, or
+# under another pin, is fetched and checked again.
 set(FFMPEGKIT_MARKER "${FFMPEGKIT_PREBUILT_DIR}/.ffmpegkit_variant")
 if(FFMPEGKIT_LOCAL_DIR)
   set(FFMPEGKIT_WANT "local:${FFMPEGKIT_LOCAL_DIR}")
 else()
-  set(FFMPEGKIT_WANT "${FFMPEGKIT_RELEASE_TAG}-${FFMPEGKIT_ARCH}")
+  set(FFMPEGKIT_WANT "${FFMPEGKIT_RELEASE_TAG}-${FFMPEGKIT_ARCH} sha256=${FFMPEGKIT_SHA256}")
 endif()
 # Bundle layout revision, recorded in the marker so build trees unpacked by an
 # older plugin re-fetch once. 2: libffmpegkit.so with the C API fixes from
@@ -120,11 +124,14 @@ if(NOT "${FFMPEGKIT_HAVE}" STREQUAL "${FFMPEGKIT_WANT}")
     file(DOWNLOAD
       "${FFMPEGKIT_DOWNLOAD_URL}"
       "${FFMPEGKIT_TAR_PATH}"
+      EXPECTED_HASH SHA256=${FFMPEGKIT_SHA256}
       SHOW_PROGRESS
       STATUS FFMPEGKIT_DOWNLOAD_STATUS
     )
     list(GET FFMPEGKIT_DOWNLOAD_STATUS 0 FFMPEGKIT_DOWNLOAD_CODE)
     list(GET FFMPEGKIT_DOWNLOAD_STATUS 1 FFMPEGKIT_DOWNLOAD_MSG)
+    # On a SHA-256 mismatch file(DOWNLOAD) reports an error but the configure
+    # goes on; this check is what stops it before the archive is unpacked.
     if(NOT FFMPEGKIT_DOWNLOAD_CODE EQUAL 0)
       file(REMOVE "${FFMPEGKIT_TAR_PATH}")
       message(FATAL_ERROR

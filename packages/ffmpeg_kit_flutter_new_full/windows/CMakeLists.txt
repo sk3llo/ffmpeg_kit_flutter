@@ -95,6 +95,9 @@ message(STATUS "FFmpegKit prebuilt dir: ${FFMPEGKIT_PREBUILT_DIR} (arch: ${FFMPE
 # release's libraries until `flutter clean`.
 set(FFMPEGKIT_PACKAGE "full")
 set(FFMPEGKIT_VERSION "9.1-beta.1")
+# The SHA-256 of that release's x86_64 zip, the only Windows architecture it has. A download with
+# another one is refused.
+set(FFMPEGKIT_SHA256 "1392a2526ed0ab6001456411c892890d7b1e8df3d2b58fa5d7aa4f3b6b97ec03")
 set(FFMPEGKIT_LOCAL_DIR "" CACHE PATH "Path to a locally-built bundle (dir containing bin/ [+ include/]) to use instead of downloading")
 
 # Allow pointing at a local bundle via the environment too, so it can be set
@@ -113,12 +116,14 @@ set(FFMPEGKIT_DOWNLOAD_URL "https://github.com/sk3llo/ffmpeg_kit_flutter/release
 set(FFMPEGKIT_ZIP_PATH "${FFMPEGKIT_PREBUILT_DIR}/${FFMPEGKIT_ZIP_NAME}")
 
 # Marker recording which variant is currently installed, so changing
-# FFMPEGKIT_PACKAGE / FFMPEGKIT_LOCAL_DIR triggers a clean re-fetch.
+# FFMPEGKIT_PACKAGE / FFMPEGKIT_LOCAL_DIR triggers a clean re-fetch. It holds
+# the pinned SHA-256 too, so a bundle unpacked by an older plugin, or under
+# another pin, is fetched and checked again.
 set(FFMPEGKIT_MARKER "${FFMPEGKIT_PREBUILT_DIR}/bin/.ffmpegkit_variant")
 if(FFMPEGKIT_LOCAL_DIR)
   set(FFMPEGKIT_WANT "local:${FFMPEGKIT_LOCAL_DIR}")
 else()
-  set(FFMPEGKIT_WANT "${FFMPEGKIT_RELEASE_TAG}")
+  set(FFMPEGKIT_WANT "${FFMPEGKIT_RELEASE_TAG} sha256=${FFMPEGKIT_SHA256}")
 endif()
 # Legacy workaround, off by default: rebase the bundled DLLs below 4 GB and
 # clear DYNAMIC_BASE/HIGH_ENTROPY_VA on them. See the comment where it applies.
@@ -168,11 +173,14 @@ if(NOT "${FFMPEGKIT_HAVE}" STREQUAL "${FFMPEGKIT_WANT}")
     file(DOWNLOAD
       "${FFMPEGKIT_DOWNLOAD_URL}"
       "${FFMPEGKIT_ZIP_PATH}"
+      EXPECTED_HASH SHA256=${FFMPEGKIT_SHA256}
       SHOW_PROGRESS
       STATUS FFMPEGKIT_DOWNLOAD_STATUS
     )
     list(GET FFMPEGKIT_DOWNLOAD_STATUS 0 FFMPEGKIT_DOWNLOAD_CODE)
     list(GET FFMPEGKIT_DOWNLOAD_STATUS 1 FFMPEGKIT_DOWNLOAD_MSG)
+    # On a SHA-256 mismatch file(DOWNLOAD) reports an error but the configure
+    # goes on; this check is what stops it before the archive is unpacked.
     if(NOT FFMPEGKIT_DOWNLOAD_CODE EQUAL 0)
       file(REMOVE "${FFMPEGKIT_ZIP_PATH}")
       message(FATAL_ERROR "Failed to download FFmpegKit (${FFMPEGKIT_PACKAGE}): ${FFMPEGKIT_DOWNLOAD_MSG}")

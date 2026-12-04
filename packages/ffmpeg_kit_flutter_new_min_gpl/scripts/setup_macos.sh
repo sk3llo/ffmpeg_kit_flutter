@@ -11,8 +11,9 @@
 #     skip setup and produce a confusing "header not found" build error).
 #   * curl --fail/--retry surfaces network errors here instead of later.
 #   * FFMPEG_KIT_MACOS_URL overrides the download URL for restricted networks.
-#   * FFMPEG_KIT_MACOS_SHA256, when set, is the SHA-256 the downloaded zip must
-#     have, whichever URL it came from. On a mismatch nothing is unpacked.
+#   * The downloaded zip must have the SHA-256 in ZIP_SHA256, whichever URL it
+#     came from; FFMPEG_KIT_MACOS_SHA256 replaces it, for a mirror that serves
+#     another zip. On a mismatch nothing is unpacked.
 #
 # Zips from 8.1.3 on carry <name>.framework.dSYM beside each framework. They
 # are installed beside the frameworks, where CocoaPods finds a vendored
@@ -23,10 +24,11 @@ set -euo pipefail
 
 VERSION="9.1-beta.1"
 VARIANT="min-gpl"
+ZIP_SHA256="9f24a4e7b5adc2477c49ef00fcda3645b2918e1232bbb79e0f73a6a72fd209b1"
 DEFAULT_URL="https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/${VERSION}-${VARIANT}/ffmpeg-kit-macos-${VARIANT}-${VERSION}.zip"
 MACOS_URL="${FFMPEG_KIT_MACOS_URL:-$DEFAULT_URL}"
 # Lower-cased, without the "sha256:" prefix GitHub prints in front of a digest.
-MACOS_SHA256="$(printf '%s' "${FFMPEG_KIT_MACOS_SHA256:-}" | tr '[:upper:]' '[:lower:]')"
+MACOS_SHA256="$(printf '%s' "${FFMPEG_KIT_MACOS_SHA256:-$ZIP_SHA256}" | tr '[:upper:]' '[:lower:]')"
 MACOS_SHA256="${MACOS_SHA256#sha256:}"
 
 FRAMEWORKS="ffmpegkit libavcodec libavdevice libavfilter libavformat libavutil libswresample libswscale"
@@ -63,7 +65,7 @@ fail() {  # <reason> [no-network-help]
   exit 1
 }
 
-if [ -n "$MACOS_SHA256" ] && ! printf '%s' "$MACOS_SHA256" | grep -qE '^[0-9a-f]{64}$'; then
+if ! printf '%s' "$MACOS_SHA256" | grep -qE '^[0-9a-f]{64}$'; then
   fail "FFMPEG_KIT_MACOS_SHA256 is not a SHA-256 digest (64 hexadecimal characters)." no-network-help
 fi
 
@@ -86,16 +88,16 @@ if ! curl "${CURL_ARGS[@]}" -o "$WORK/frameworks.zip" "$MACOS_URL"; then
 fi
 
 [ -s "$WORK/frameworks.zip" ] || fail "The downloaded file is empty."
-if [ -n "$MACOS_SHA256" ]; then
-  ACTUAL_SHA256="$(sha256_of "$WORK/frameworks.zip")" ||
-    fail "Could not compute the downloaded file's SHA-256 (tried shasum, sha256sum and openssl)." no-network-help
-  if [ "$ACTUAL_SHA256" != "$MACOS_SHA256" ]; then
-    fail "The downloaded file's SHA-256 does not match FFMPEG_KIT_MACOS_SHA256.
+ACTUAL_SHA256="$(sha256_of "$WORK/frameworks.zip")" ||
+  fail "Could not compute the downloaded file's SHA-256 (tried shasum, sha256sum and openssl)." no-network-help
+if [ "$ACTUAL_SHA256" != "$MACOS_SHA256" ]; then
+  EXPECTED_FROM="the SHA-256 this plugin version pins"
+  [ -z "${FFMPEG_KIT_MACOS_SHA256:-}" ] || EXPECTED_FROM="FFMPEG_KIT_MACOS_SHA256"
+  fail "The downloaded file's SHA-256 does not match $EXPECTED_FROM.
     expected: $MACOS_SHA256
     actual:   $ACTUAL_SHA256" no-network-help
-  fi
-  echo "[ffmpeg_kit_flutter]   SHA-256 verified: $ACTUAL_SHA256"
 fi
+echo "[ffmpeg_kit_flutter]   SHA-256 verified: $ACTUAL_SHA256"
 if ! unzip -tq "$WORK/frameworks.zip" >/dev/null 2>&1; then
   fail "The downloaded file is not a valid zip (likely a partial download or an error page)."
 fi
