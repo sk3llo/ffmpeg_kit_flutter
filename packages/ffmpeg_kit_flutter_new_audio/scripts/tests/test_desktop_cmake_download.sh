@@ -21,6 +21,11 @@
 # SHA-256, must then unpack it and write the marker. Otherwise the test could
 # not tell a refused download from a block that never unpacks anything.
 #
+# A build folder whose marker an older plugin wrote, without the pin, or that
+# names another pin, must be fetched and checked again: the archive is refused
+# and the bundle unpacked there is removed. With the marker this plugin writes,
+# the bundle is kept without a download.
+#
 # Needs CMake 3.13 or later.
 #
 set -euo pipefail
@@ -108,6 +113,42 @@ for PLAT in windows linux; do
     fail "$PLAT: with its own SHA-256 pinned, the archive wasn't unpacked, so this test can't see a refusal"
     tail -20 "$P/accepted.log" | indent
   fi
+
+  # The marker as this plugin writes it, one without the pin, and one with another.
+  for MARK in kept "no pin" "another pin"; do
+    printf 'set(FFMPEGKIT_DOWNLOAD_URL "file://%s")\nset(FFMPEGKIT_SHA256 "%s")\n' "$ARCHIVE" "$SHA" \
+      > "$P/src/before-download.cmake"
+    if ! "$CMAKE" -S "$P/src" -B "$B" > "$P/install.log" 2>&1 || [ ! -f "$B/$UNPACKED" ] ||
+      ! grep -q " sha256=$PIN " "$B/$MARKER"; then
+      fail "$PLAT ($MARK): the archive wasn't installed with sha256=$PIN in the marker"
+      tail -20 "$P/install.log" | indent
+      continue
+    fi
+    case "$MARK" in
+      "no pin") sed "s/ sha256=$PIN / /" "$B/$MARKER" > "$P/marker" ;;
+      "another pin") sed "s/ sha256=$PIN / sha256=$(printf '%064d' 0) /" "$B/$MARKER" > "$P/marker" ;;
+      *) cp "$B/$MARKER" "$P/marker" ;;
+    esac
+    cp "$P/marker" "$B/$MARKER"
+    printf 'set(FFMPEGKIT_DOWNLOAD_URL "file://%s")\n' "$ARCHIVE" > "$P/src/before-download.cmake"
+    if [ "$MARK" = kept ]; then
+      if "$CMAKE" -S "$P/src" -B "$B" > "$P/kept.log" 2>&1 && [ -f "$B/$UNPACKED" ]; then
+        pass "$PLAT: with the marker this plugin writes, the bundle is kept without a download"
+      else
+        fail "$PLAT: with the marker this plugin writes, the bundle wasn't kept"
+        tail -20 "$P/kept.log" | indent
+      fi
+    elif "$CMAKE" -S "$P/src" -B "$B" > "$P/refetch.log" 2>&1; then
+      fail "$PLAT: a bundle with a marker with $MARK was kept, unchecked"
+    elif ! tr '\n' ' ' < "$P/refetch.log" | tr -s ' ' | grep -qF "$WANT"; then
+      fail "$PLAT: with a marker with $MARK, the configure failed, but not with \"$WANT\""
+      tail -20 "$P/refetch.log" | indent
+    elif [ -e "$B/$UNPACKED" ]; then
+      fail "$PLAT: with a marker with $MARK, the bundle was refused but not removed"
+    else
+      pass "$PLAT: a bundle with a marker with $MARK is fetched and checked again"
+    fi
+  done
 done
 
 echo

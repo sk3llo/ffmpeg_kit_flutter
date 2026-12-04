@@ -91,11 +91,13 @@ set(FFMPEGKIT_LIB_DIR "${FFMPEGKIT_PREBUILT_DIR}/ffmpeg-kit/lib")
 
 # Marker recording what is installed, so switching variant or pointing at a
 # local bundle forces a clean re-fetch instead of mixing two variants' .so files.
+# It holds the pinned SHA-256 too, so a bundle unpacked by an older plugin, or
+# under another pin, is fetched and checked again.
 set(FFMPEGKIT_MARKER "${FFMPEGKIT_PREBUILT_DIR}/.ffmpegkit_variant")
 if(FFMPEGKIT_LOCAL_DIR)
   set(FFMPEGKIT_WANT "local:${FFMPEGKIT_LOCAL_DIR}")
 else()
-  set(FFMPEGKIT_WANT "${FFMPEGKIT_RELEASE_TAG}-${FFMPEGKIT_ARCH}")
+  set(FFMPEGKIT_WANT "${FFMPEGKIT_RELEASE_TAG}-${FFMPEGKIT_ARCH} sha256=${FFMPEGKIT_SHA256}")
 endif()
 # Bundle layout revision, recorded in the marker so build trees unpacked by an
 # older plugin re-fetch once. 2: libffmpegkit.so with the C API fixes from

@@ -116,12 +116,14 @@ set(FFMPEGKIT_DOWNLOAD_URL "https://github.com/sk3llo/ffmpeg_kit_flutter/release
 set(FFMPEGKIT_ZIP_PATH "${FFMPEGKIT_PREBUILT_DIR}/${FFMPEGKIT_ZIP_NAME}")
 
 # Marker recording which variant is currently installed, so changing
-# FFMPEGKIT_PACKAGE / FFMPEGKIT_LOCAL_DIR triggers a clean re-fetch.
+# FFMPEGKIT_PACKAGE / FFMPEGKIT_LOCAL_DIR triggers a clean re-fetch. It holds
+# the pinned SHA-256 too, so a bundle unpacked by an older plugin, or under
+# another pin, is fetched and checked again.
 set(FFMPEGKIT_MARKER "${FFMPEGKIT_PREBUILT_DIR}/bin/.ffmpegkit_variant")
 if(FFMPEGKIT_LOCAL_DIR)
   set(FFMPEGKIT_WANT "local:${FFMPEGKIT_LOCAL_DIR}")
 else()
-  set(FFMPEGKIT_WANT "${FFMPEGKIT_RELEASE_TAG}")
+  set(FFMPEGKIT_WANT "${FFMPEGKIT_RELEASE_TAG} sha256=${FFMPEGKIT_SHA256}")
 endif()
 # Legacy workaround, off by default: rebase the bundled DLLs below 4 GB and
 # clear DYNAMIC_BASE/HIGH_ENTROPY_VA on them. See the comment where it applies.
