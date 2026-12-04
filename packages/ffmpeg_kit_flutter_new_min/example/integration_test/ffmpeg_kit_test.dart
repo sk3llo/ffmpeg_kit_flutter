@@ -21,6 +21,14 @@ void main() {
     expect(version, contains('9.1'));
   });
 
+  testWidgets('a finished session has no messages in transmit',
+      (tester) async {
+    final session = await FFmpegKit.execute(
+        '-hide_banner -f lavfi -i sine=duration=0.1 -f null -');
+    await session.getAllLogs();
+    expect(await session.thereAreAsynchronousMessagesInTransmit(), isFalse);
+  });
+
   testWidgets('encodes video with mpeg4 (built-in encoder)', (tester) async {
     final tmp = await getTemporaryDirectory();
     // On sandboxed macOS the temp directory may not exist yet.
