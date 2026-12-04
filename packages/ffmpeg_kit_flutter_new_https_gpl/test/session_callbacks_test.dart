@@ -1,9 +1,12 @@
 import 'package:ffmpeg_kit_flutter_new_https_gpl/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_https_gpl/ffmpeg_kit_config.dart';
 import 'package:ffmpeg_kit_flutter_new_https_gpl/ffmpeg_session.dart';
+import 'package:ffmpeg_kit_flutter_new_https_gpl/ffprobe_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_https_gpl/log.dart';
+import 'package:ffmpeg_kit_flutter_new_https_gpl/media_information_session.dart';
 import 'package:ffmpeg_kit_flutter_new_https_gpl/return_code.dart';
 import 'package:ffmpeg_kit_flutter_new_https_gpl/session_state.dart';
+import 'package:ffmpeg_kit_flutter_new_https_gpl/src/ffmpeg_kit_factory.dart';
 import 'package:ffmpeg_kit_flutter_new_https_gpl/statistics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -115,6 +118,99 @@ void main() {
     },
   );
 
+  test(
+    'a session dropped from the history gets its complete callback, once',
+    () async {
+      final completed = <FFmpegSession>[];
+      final session = await FFmpegKit.executeAsync(
+        '-i a.mp4 a.mkv',
+        completed.add,
+      );
+      final id = session.getSessionId()!;
+
+      native
+        ..evict(id)
+        ..complete(id, 0)
+        ..complete(id, 0);
+      await settle();
+
+      expect(completed, hasLength(1));
+      expect(completed.single, same(session));
+    },
+  );
+
+  test(
+    'a session\'s callbacks are released once its last events have arrived',
+    () async {
+      final logs = <String>[];
+      final session = await FFmpegKit.executeAsync(
+        '-i a.mp4 a.mkv',
+        (_) {},
+        (Log log) => logs.add(log.getMessage()),
+        (_) {},
+      );
+      final id = session.getSessionId()!;
+
+      native.inTransmit[id] = 1;
+      native
+        ..complete(id, 0)
+        ..log(id, 'after the completion');
+      await settle();
+
+      expect(logs, ['after the completion']);
+      expect(ffmpegSessionCompleteCallbackMap, isNot(contains(id)));
+      expect(logCallbackMap, contains(id));
+
+      native.inTransmit[id] = 0;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(logCallbackMap, isNot(contains(id)));
+      expect(statisticsCallbackMap, isNot(contains(id)));
+    },
+  );
+
+  test(
+    'the complete callback gets the session it started, with its start time',
+    () async {
+      FFmpegSession? completed;
+      final session = await FFmpegKit.executeAsync(
+        '-i a.mp4 a.mkv',
+        (s) => completed = s,
+      );
+      expect(session.getStartTime(), isNull);
+
+      native.complete(session.getSessionId()!, 0);
+      await settle();
+
+      expect(completed, same(session));
+      expect(session.getStartTime(), DateTime(2026, 12, 1, 0, 0, 1));
+    },
+  );
+
+  test(
+    'a media information session\'s complete callback has its information',
+    () async {
+      MediaInformationSession? completed;
+      final session = await FFprobeKit.getMediaInformationAsync(
+        'in.mp4',
+        (s) => completed = s,
+      );
+
+      native.complete(
+        session.getSessionId()!,
+        0,
+        mediaInformation: {
+          'format': {'filename': 'in.mp4'},
+        },
+        wholeSession: true,
+      );
+      await settle();
+
+      expect(completed, same(session));
+      expect(session.getMediaInformation()?.getFilename(), 'in.mp4');
+    },
+  );
+
   test('a cancelled session completes with the cancel return code', () async {
     FFmpegSession? completed;
     final session = await FFmpegKit.executeAsync(
@@ -179,4 +275,31 @@ void main() {
 
     expect(logs, ['nobody\'s']); // the global callback still sees it
   });
+
+  test(
+    'a session is released on the native side once its object is collected',
+    () async {
+      final id = await _createSessionAndDropIt();
+      final deadline = DateTime.now().add(const Duration(seconds: 10));
+      while (!native.released.contains(id) &&
+          DateTime.now().isBefore(deadline)) {
+        _churn();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      expect(native.released, contains(id));
+    },
+  );
+}
+
+Future<int> _createSessionAndDropIt() async =>
+    (await FFmpegSession.create(['-version'])).getSessionId()!;
+
+// Allocates enough short-lived memory for the VM to collect young objects.
+int _churn() {
+  final garbage = <List<int>>[];
+  for (var i = 0; i < 64; i++) {
+    garbage.add(List<int>.filled(1 << 14, i));
+  }
+  return garbage.length;
 }
