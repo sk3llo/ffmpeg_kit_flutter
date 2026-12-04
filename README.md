@@ -16,7 +16,7 @@ This is a maintained fork of [FFmpegKit](https://github.com/arthenica/ffmpeg-kit
 - Prebuilt native libraries for every platform, so nothing is compiled during your build.
 - Hardware-accelerated encoding and decoding through VideoToolbox on iOS and macOS.
 - Android Storage Access Framework (SAF) URIs can be used directly as inputs and outputs.
-- iOS and macOS integrate through Swift Package Manager, with checksum-pinned XCFrameworks, or through CocoaPods, which can check the download's SHA-256.
+- iOS and macOS integrate through Swift Package Manager, with checksum-pinned XCFrameworks, or through CocoaPods, which checks the download against a pinned SHA-256.
 
 ## Installation
 

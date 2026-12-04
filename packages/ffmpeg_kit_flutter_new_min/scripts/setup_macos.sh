@@ -91,7 +91,9 @@ fi
 ACTUAL_SHA256="$(sha256_of "$WORK/frameworks.zip")" ||
   fail "Could not compute the downloaded file's SHA-256 (tried shasum, sha256sum and openssl)." no-network-help
 if [ "$ACTUAL_SHA256" != "$MACOS_SHA256" ]; then
-  fail "The downloaded file's SHA-256 is not the expected one.
+  EXPECTED_FROM="the SHA-256 this plugin version pins"
+  [ -z "${FFMPEG_KIT_MACOS_SHA256:-}" ] || EXPECTED_FROM="FFMPEG_KIT_MACOS_SHA256"
+  fail "The downloaded file's SHA-256 does not match $EXPECTED_FROM.
     expected: $MACOS_SHA256
     actual:   $ACTUAL_SHA256" no-network-help
 fi

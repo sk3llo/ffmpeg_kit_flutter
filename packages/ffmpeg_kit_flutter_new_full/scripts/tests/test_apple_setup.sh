@@ -285,7 +285,7 @@ for P in macos ios; do
   # The SHA-256 check, on the clean zip.
   SHA="$(shasum -a 256 "$WORK/$P-clean.zip" | awk '{print $1}')"
   VAR="FFMPEG_KIT_$(printf '%s' "$P" | tr '[:lower:]' '[:upper:]')_SHA256"
-  refuses "$P" sha-pinned "" "is not the expected one" \
+  refuses "$P" sha-pinned "" "does not match the SHA-256 this plugin version pins" \
     "without $VAR, setup refuses a zip with another SHA-256 than the one it pins"
   mkdir -p "$WORK/pin-$P"
   sed "s/^ZIP_SHA256=\"[0-9a-f]*\"\$/ZIP_SHA256=\"$SHA\"/" "$SCRIPTS/setup_$P.sh" > "$WORK/pin-$P/setup_$P.sh"
@@ -298,7 +298,7 @@ for P in macos ios; do
   verifies "$P" sha-ok "$SHA" "setup accepts the zip's SHA-256 in $VAR"
   verifies "$P" sha-prefixed "sha256:$(printf '%s' "$SHA" | tr '[:lower:]' '[:upper:]')" \
     "setup accepts it in upper case with a sha256: prefix"
-  refuses "$P" sha-wrong "$(printf '%064d' 0)" "is not the expected one" \
+  refuses "$P" sha-wrong "$(printf '%064d' 0)" "does not match $VAR" \
     "setup refuses a zip with another SHA-256 in $VAR"
   refuses "$P" sha-malformed "abc123" "is not a SHA-256 digest" "setup refuses a malformed $VAR"
   if grep -q "Downloading" "$WORK/run-$P-sha-malformed/log"; then
