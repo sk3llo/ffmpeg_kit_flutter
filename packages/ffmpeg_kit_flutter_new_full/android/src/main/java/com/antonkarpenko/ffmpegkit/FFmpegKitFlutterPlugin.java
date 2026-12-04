@@ -364,7 +364,7 @@ public class FFmpegKitFlutterPlugin implements FlutterPlugin, ActivityAware, Met
                     resultHandler.errorAsync(result, "INVALID_SESSION", "Invalid session id.");
                 }
                 break;
-            case "thereAreAsynchronousMessagesInTransmit":
+            case "abstractSessionThereAreAsynchronousMessagesInTransmit":
                 if (sessionId != null) {
                     abstractSessionThereAreAsynchronousMessagesInTransmit(sessionId, result);
                 } else {

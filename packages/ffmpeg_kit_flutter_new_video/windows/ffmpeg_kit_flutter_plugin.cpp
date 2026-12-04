@@ -631,7 +631,7 @@ void FFmpegKitFlutterPlugin::HandleMethodCall(
             } else result->Success(flutter::EncodableValue());
         } else result->Success(flutter::EncodableValue());
     }
-    else if (method == "thereAreAsynchronousMessagesInTransmit") {
+    else if (method == "abstractSessionThereAreAsynchronousMessagesInTransmit") {
         long sid = (long)GetIntArg(args, "sessionId");
         if (fn_session_there_are_async_messages_) {
             result->Success(flutter::EncodableValue(fn_session_there_are_async_messages_(sid) != 0));

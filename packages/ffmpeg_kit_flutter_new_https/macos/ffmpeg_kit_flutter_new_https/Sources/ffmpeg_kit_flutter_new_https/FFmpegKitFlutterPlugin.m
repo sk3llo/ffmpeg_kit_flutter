@@ -224,7 +224,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
     } else {
       result([FlutterError errorWithCode:@"INVALID_SESSION" message:@"Invalid session id." details:nil]);
     }
-  } else if ([@"thereAreAsynchronousMessagesInTransmit" isEqualToString:call.method]) {
+  } else if ([@"abstractSessionThereAreAsynchronousMessagesInTransmit" isEqualToString:call.method]) {
     if (sessionId != nil) {
       [self thereAreAsynchronousMessagesInTransmit:sessionId result:result];
     } else {
