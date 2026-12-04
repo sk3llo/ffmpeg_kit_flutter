@@ -169,19 +169,23 @@ void main() {
     },
   );
 
-  test('the complete callback\'s session has its start time', () async {
-    FFmpegSession? completed;
-    final session = await FFmpegKit.executeAsync(
-      '-i a.mp4 a.mkv',
-      (s) => completed = s,
-    );
-    expect(session.getStartTime(), isNull);
+  test(
+    'the complete callback gets the session it started, with its start time',
+    () async {
+      FFmpegSession? completed;
+      final session = await FFmpegKit.executeAsync(
+        '-i a.mp4 a.mkv',
+        (s) => completed = s,
+      );
+      expect(session.getStartTime(), isNull);
 
-    native.complete(session.getSessionId()!, 0);
-    await settle();
+      native.complete(session.getSessionId()!, 0);
+      await settle();
 
-    expect(completed!.getStartTime(), isNotNull);
-  });
+      expect(completed, same(session));
+      expect(session.getStartTime(), DateTime(2026, 12, 1, 0, 0, 1));
+    },
+  );
 
   test(
     'a media information session\'s complete callback has its information',
@@ -202,7 +206,8 @@ void main() {
       );
       await settle();
 
-      expect(completed!.getMediaInformation()?.getFilename(), 'in.mp4');
+      expect(completed, same(session));
+      expect(session.getMediaInformation()?.getFilename(), 'in.mp4');
     },
   );
 

@@ -42,7 +42,7 @@ final logRedirectionStrategyMap = new Map<int, LogRedirectionStrategy>();
 // Sessions started asynchronously, until their completion event arrives. The
 // native side can drop a running session from its history, so a completion
 // can't always be matched to its session there.
-final activeSessionMap = new Map<int, Session>();
+final activeSessionMap = new Map<int, AbstractSession>();
 
 class FFmpegKitFactory {
   static LogCallback? _logCallback;
@@ -228,14 +228,14 @@ class FFmpegKitFactory {
     _mediaInformationSessionCompleteCallback = completeCallback;
   }
 
-  static void addActiveSession(Session session) {
+  static void addActiveSession(AbstractSession session) {
     final sessionId = session.getSessionId();
     if (sessionId != null) {
       activeSessionMap[sessionId] = session;
     }
   }
 
-  static Session? removeActiveSession(int? sessionId) =>
+  static AbstractSession? removeActiveSession(int? sessionId) =>
       activeSessionMap.remove(sessionId);
 
   static void removeCompleteCallbacks(int sessionId) {
