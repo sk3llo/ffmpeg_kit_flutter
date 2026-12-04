@@ -171,23 +171,17 @@ if(NOT "${FFMPEGKIT_HAVE}" STREQUAL "${FFMPEGKIT_WANT}")
     file(DOWNLOAD
       "${FFMPEGKIT_DOWNLOAD_URL}"
       "${FFMPEGKIT_ZIP_PATH}"
+      EXPECTED_HASH SHA256=${FFMPEGKIT_SHA256}
       SHOW_PROGRESS
       STATUS FFMPEGKIT_DOWNLOAD_STATUS
     )
     list(GET FFMPEGKIT_DOWNLOAD_STATUS 0 FFMPEGKIT_DOWNLOAD_CODE)
     list(GET FFMPEGKIT_DOWNLOAD_STATUS 1 FFMPEGKIT_DOWNLOAD_MSG)
+    # On a SHA-256 mismatch file(DOWNLOAD) reports an error but the configure
+    # goes on; this check is what stops it before the archive is unpacked.
     if(NOT FFMPEGKIT_DOWNLOAD_CODE EQUAL 0)
       file(REMOVE "${FFMPEGKIT_ZIP_PATH}")
       message(FATAL_ERROR "Failed to download FFmpegKit (${FFMPEGKIT_PACKAGE}): ${FFMPEGKIT_DOWNLOAD_MSG}")
-    endif()
-    # file(DOWNLOAD ... EXPECTED_HASH) reports a mismatch without stopping the configure;
-    # message(FATAL_ERROR) stops it before anything is unpacked.
-    file(SHA256 "${FFMPEGKIT_ZIP_PATH}" FFMPEGKIT_ZIP_SHA256)
-    if(NOT FFMPEGKIT_ZIP_SHA256 STREQUAL FFMPEGKIT_SHA256)
-      file(REMOVE "${FFMPEGKIT_ZIP_PATH}")
-      message(FATAL_ERROR
-        "${FFMPEGKIT_DOWNLOAD_URL} has SHA-256 ${FFMPEGKIT_ZIP_SHA256}, but this plugin "
-        "version expects ${FFMPEGKIT_SHA256}. Nothing was installed.")
     endif()
     execute_process(
       COMMAND ${CMAKE_COMMAND} -E tar xf "${FFMPEGKIT_ZIP_PATH}"

@@ -85,7 +85,7 @@ for PLAT in windows linux; do
 
   # The archive against the pinned SHA-256.
   printf 'set(FFMPEGKIT_DOWNLOAD_URL "file://%s")\n' "$ARCHIVE" > "$P/src/before-download.cmake"
-  WANT="has SHA-256 $SHA, but this plugin version expects $PIN. Nothing was installed."
+  WANT="HASH mismatch: expected: $PIN actual: $SHA"
   if "$CMAKE" -S "$P/src" -B "$B" > "$P/refused.log" 2>&1; then
     fail "$PLAT: the configure accepted an archive with another SHA-256"
   elif ! tr '\n' ' ' < "$P/refused.log" | tr -s ' ' | grep -qF "$WANT"; then
