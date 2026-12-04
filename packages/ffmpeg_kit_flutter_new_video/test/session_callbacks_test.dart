@@ -231,4 +231,31 @@ void main() {
 
     expect(logs, ['nobody\'s']); // the global callback still sees it
   });
+
+  test(
+    'a session is released on the native side once its object is collected',
+    () async {
+      final id = await _createSessionAndDropIt();
+      final deadline = DateTime.now().add(const Duration(seconds: 10));
+      while (!native.released.contains(id) &&
+          DateTime.now().isBefore(deadline)) {
+        _churn();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      expect(native.released, contains(id));
+    },
+  );
+}
+
+Future<int> _createSessionAndDropIt() async =>
+    (await FFmpegSession.create(['-version'])).getSessionId()!;
+
+// Allocates enough short-lived memory for the VM to collect young objects.
+int _churn() {
+  final garbage = <List<int>>[];
+  for (var i = 0; i < 64; i++) {
+    garbage.add(List<int>.filled(1 << 14, i));
+  }
+  return garbage.length;
 }

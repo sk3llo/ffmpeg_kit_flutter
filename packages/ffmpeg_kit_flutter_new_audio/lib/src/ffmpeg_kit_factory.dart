@@ -17,6 +17,8 @@
  * along with FFmpegKit.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import 'package:flutter/services.dart';
+
 import '../abstract_session.dart';
 import '../ffmpeg_session_complete_callback.dart';
 import '../ffprobe_session_complete_callback.dart';
@@ -45,6 +47,12 @@ final logRedirectionStrategyMap = new Map<int, LogRedirectionStrategy>();
 final activeSessionMap = new Map<int, Session>();
 
 class FFmpegKitFactory {
+  // releaseSession isn't in ffmpeg_kit_flutter_platform_interface, which is
+  // the upstream package.
+  static const _methodChannel = MethodChannel(
+    'flutter.arthenica.com/ffmpeg_kit',
+  );
+  static final _releaseOnCollect = Finalizer<int>(_releaseNativeSession);
   static LogCallback? _logCallback;
   static StatisticsCallback? _statisticsCallback;
   static FFmpegSessionCompleteCallback? _ffmpegSessionCompleteCallback;
@@ -248,6 +256,23 @@ class FFmpegKitFactory {
     logCallbackMap.remove(sessionId);
     statisticsCallbackMap.remove(sessionId);
     logRedirectionStrategyMap.remove(sessionId);
+  }
+
+  // On Android, iOS and macOS the plugin keeps each session it creates
+  // findable, also after the session history drops it, until the Dart object
+  // made for it at creation is collected. Linux and Windows don't answer
+  // releaseSession yet, so its error is ignored.
+  static void releaseWhenCollected(Session session) {
+    final sessionId = session.getSessionId();
+    if (sessionId != null) {
+      _releaseOnCollect.attach(session, sessionId);
+    }
+  }
+
+  static void _releaseNativeSession(int sessionId) {
+    _methodChannel.invokeMethod<void>('releaseSession', {
+      'sessionId': sessionId,
+    }).catchError((Object _) {});
   }
 
   static DateTime? validDate(int? time) {

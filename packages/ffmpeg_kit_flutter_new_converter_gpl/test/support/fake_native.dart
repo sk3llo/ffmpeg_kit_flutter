@@ -13,6 +13,7 @@ class FakeNative {
 
   final Map<int, Map<String, Object?>> sessions = {};
   final List<int> executed = [];
+  final List<int> released = [];
 
   /// Log and statistics messages the native side still holds, per session.
   final Map<int, int> inTransmit = {};
@@ -64,6 +65,9 @@ class FakeNative {
         return sessions[id]?['returnCode'];
       case 'messagesInTransmit':
         return inTransmit[id] ?? 0;
+      case 'releaseSession':
+        released.add(id!);
+        return null;
       case 'abstractSessionThereAreAsynchronousMessagesInTransmit':
         return false;
       default:

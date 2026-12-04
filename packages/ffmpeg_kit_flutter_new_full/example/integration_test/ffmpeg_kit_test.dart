@@ -80,4 +80,16 @@ void main() {
       expect(completed, contains(same(session)));
     }
   });
+
+  // Linux and Windows look sessions up in libffmpegkit's C API, which still
+  // drops them with the history (#188).
+  testWidgets('a session the app holds stays findable after 10 newer ones',
+      (tester) async {
+    const command = '-hide_banner -f lavfi -i sine=duration=0.1 -f null -';
+    final first = await FFmpegKit.execute(command);
+    for (var i = 0; i < 10; i++) {
+      await FFmpegKit.execute(command);
+    }
+    expect(ReturnCode.isSuccess(await first.getReturnCode()), isTrue);
+  }, skip: Platform.isLinux || Platform.isWindows);
 }

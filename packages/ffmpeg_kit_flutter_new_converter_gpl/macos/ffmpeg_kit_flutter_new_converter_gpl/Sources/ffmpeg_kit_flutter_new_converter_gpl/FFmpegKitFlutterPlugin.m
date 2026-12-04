@@ -72,6 +72,10 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
   BOOL logsEnabled;
   BOOL statisticsEnabled;
   dispatch_queue_t asyncDispatchQueue;
+  // Sessions this plugin created, until Dart's object for each is collected
+  // and Dart calls releaseSession. The session history can drop a session
+  // Dart still uses, so lookups check here first.
+  NSMutableDictionary<NSNumber*, AbstractSession*>* retainedSessions;
 }
 
 - (instancetype)init {
@@ -80,6 +84,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
     logsEnabled = false;
     statisticsEnabled = false;
     asyncDispatchQueue = dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0);
+    retainedSessions = [[NSMutableDictionary alloc] init];
 
     NSLog(@"FFmpegKitFlutterPlugin %p created.\n", self);
   }
@@ -393,6 +398,12 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
     } else {
       result([FlutterError errorWithCode:@"INVALID_SESSION" message:@"Invalid session id." details:nil]);
     }
+  } else if ([@"releaseSession" isEqualToString:call.method]) {
+    if (sessionId != nil) {
+      [self releaseSession:sessionId result:result];
+    } else {
+      result([FlutterError errorWithCode:@"INVALID_SESSION" message:@"Invalid session id." details:nil]);
+    }
   } else if ([@"getLastSession" isEqualToString:call.method]) {
     [self getLastSession:result];
   } else if ([@"getLastCompletedSession" isEqualToString:call.method]) {
@@ -464,8 +475,29 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
   }
 }
 
+- (void)keepSession:(AbstractSession*)session {
+  @synchronized (retainedSessions) {
+    retainedSessions[@([session getSessionId])] = session;
+  }
+}
+
+- (AbstractSession*)findSession:(NSNumber*)sessionId {
+  AbstractSession* session;
+  @synchronized (retainedSessions) {
+    session = retainedSessions[@([sessionId longValue])];
+  }
+  return session != nil ? session : (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+}
+
+- (void)releaseSession:(NSNumber*)sessionId result:(FlutterResult)result {
+  @synchronized (retainedSessions) {
+    [retainedSessions removeObjectForKey:@([sessionId longValue])];
+  }
+  result(nil);
+}
+
 - (void)abstractSessionGetEndTime:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -479,7 +511,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)abstractSessionGetDuration:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -488,7 +520,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)abstractSessionGetAllLogs:(NSNumber*)sessionId timeout:(NSNumber*)waitTimeout result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -504,7 +536,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)abstractSessionGetLogs:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -514,7 +546,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)abstractSessionGetAllLogsAsString:(NSNumber*)sessionId timeout:(NSNumber*)waitTimeout result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -530,7 +562,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)abstractSessionGetState:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -539,7 +571,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)abstractSessionGetReturnCode:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -553,7 +585,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)abstractSessionGetFailStackTrace:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -562,7 +594,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)thereAreAsynchronousMessagesInTransmit:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -580,11 +612,12 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 
 - (void)ffmpegSession:(NSArray*)arguments result:(FlutterResult)result {
   FFmpegSession* session = [FFmpegSession create:arguments withCompleteCallback:nil withLogCallback:nil withStatisticsCallback:nil withLogRedirectionStrategy:LogRedirectionStrategyNeverPrintLogs];
+  [self keepSession:session];
   result([FFmpegKitFlutterPlugin toSessionDictionary:session]);
 }
 
 - (void)ffmpegSessionGetAllStatistics:(NSNumber*)sessionId timeout:(NSNumber*)waitTimeout result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -604,7 +637,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)ffmpegSessionGetStatistics:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -621,6 +654,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 
 - (void)ffprobeSession:(NSArray*)arguments result:(FlutterResult)result {
   FFprobeSession* session = [FFprobeSession create:arguments withCompleteCallback:nil withLogCallback:nil withLogRedirectionStrategy:LogRedirectionStrategyNeverPrintLogs];
+  [self keepSession:session];
   result([FFmpegKitFlutterPlugin toSessionDictionary:session]);
 }
 
@@ -628,11 +662,12 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 
 - (void)mediaInformationSession:(NSArray*)arguments result:(FlutterResult)result {
   MediaInformationSession* session = [MediaInformationSession create:arguments withCompleteCallback:nil withLogCallback:nil];
+  [self keepSession:session];
   result([FFmpegKitFlutterPlugin toSessionDictionary:session]);
 }
 
 - (void)getMediaInformation:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -775,7 +810,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)ffmpegSessionExecute:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -791,7 +826,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)ffprobeSessionExecute:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -807,7 +842,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)mediaInformationSessionExecute:(NSNumber*)sessionId timeout:(NSNumber*)waitTimeout result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -829,7 +864,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)asyncFFmpegSessionExecute:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -843,7 +878,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)asyncFFprobeSessionExecute:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -857,7 +892,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)asyncMediaInformationSessionExecute:(NSNumber*)sessionId timeout:(NSNumber*)waitTimeout result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
@@ -895,7 +930,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 }
 
 - (void)getSession:(NSNumber*)sessionId result:(FlutterResult)result {
-  AbstractSession* session = (AbstractSession*)[FFmpegKitConfig getSession:[sessionId longValue]];
+  AbstractSession* session = (AbstractSession*)[self findSession:sessionId];
   if (session == nil) {
     result([FlutterError errorWithCode:@"SESSION_NOT_FOUND" message:@"Session not found." details:nil]);
   } else {
