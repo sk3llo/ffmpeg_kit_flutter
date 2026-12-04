@@ -481,6 +481,8 @@ class FFmpegKitConfig {
   }
 
   /// Returns the session specified with "sessionId" from the session history.
+  /// On Android, iOS and macOS it also returns a session the history has
+  /// dropped, as long as the app keeps the object made when it was created.
   static Future<Session?> getSession(int sessionId) async {
     try {
       await init();

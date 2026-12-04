@@ -17,6 +17,8 @@
  * along with FFmpegKit.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import 'package:flutter/services.dart';
+
 import '../abstract_session.dart';
 import '../ffmpeg_session_complete_callback.dart';
 import '../ffprobe_session_complete_callback.dart';
@@ -45,6 +47,10 @@ final logRedirectionStrategyMap = new Map<int, LogRedirectionStrategy>();
 final activeSessionMap = new Map<int, AbstractSession>();
 
 class FFmpegKitFactory {
+  static const _methodChannel = MethodChannel(
+    'flutter.arthenica.com/ffmpeg_kit',
+  );
+  static final _releaseOnCollect = Finalizer<int>(_releaseNativeSession);
   static LogCallback? _logCallback;
   static StatisticsCallback? _statisticsCallback;
   static FFmpegSessionCompleteCallback? _ffmpegSessionCompleteCallback;
@@ -248,6 +254,21 @@ class FFmpegKitFactory {
     logCallbackMap.remove(sessionId);
     statisticsCallbackMap.remove(sessionId);
     logRedirectionStrategyMap.remove(sessionId);
+  }
+
+  // The Android, iOS and macOS plugins keep the native session until
+  // [session] is collected.
+  static void releaseWhenCollected(Session session) {
+    final sessionId = session.getSessionId();
+    if (sessionId != null) {
+      _releaseOnCollect.attach(session, sessionId);
+    }
+  }
+
+  static void _releaseNativeSession(int sessionId) {
+    _methodChannel.invokeMethod<void>('releaseSession', {
+      'sessionId': sessionId,
+    }).catchError((Object _) {}, test: (e) => e is MissingPluginException);
   }
 
   static DateTime? validDate(int? time) {

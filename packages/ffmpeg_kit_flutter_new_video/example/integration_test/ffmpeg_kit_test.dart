@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:ffmpeg_kit_flutter_new_video/ffmpeg_kit_config.dart';
 import 'package:ffmpeg_kit_flutter_new_video/ffmpeg_session.dart';
 import 'package:ffmpeg_kit_flutter_new_video/ffprobe_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_video/media_information_session.dart';
 import 'package:ffmpeg_kit_flutter_new_video/return_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -80,4 +81,72 @@ void main() {
       expect(completed, contains(same(session)));
     }
   });
+
+  // Linux and Windows look sessions up in libffmpegkit's C API, which still
+  // drops them with the history (#188).
+  testWidgets('a session the app holds stays findable after 10 newer ones',
+      (tester) async {
+    const command = '-hide_banner -f lavfi -i sine=duration=0.1 -f null -';
+    final first = await FFmpegKit.execute(command);
+    for (var i = 0; i < 10; i++) {
+      await FFmpegKit.execute(command);
+    }
+    expect(ReturnCode.isSuccess(await first.getReturnCode()), isTrue);
+  }, skip: Platform.isLinux || Platform.isWindows);
+
+  testWidgets('a session that runs after leaving the history keeps its logs',
+      (tester) async {
+    final logs = <String>[];
+    var statistics = 0;
+    final completed = Completer<void>();
+    final session = await FFmpegSession.create(
+      ['-hide_banner', '-f', 'lavfi', '-i', 'sine=duration=1', '-f', 'null', '-'],
+      (_) => completed.complete(),
+      (log) => logs.add(log.getMessage()),
+      (_) => statistics++,
+    );
+    await _pushOutOfHistory();
+
+    await FFmpegKitConfig.asyncFFmpegExecute(session);
+    await completed.future.timeout(const Duration(seconds: 60));
+    final kept = await session.getAllLogs();
+    final keptStatistics = await session.getAllStatistics();
+    await _until(() => logs.length >= kept.length);
+
+    expect(kept, isNotEmpty);
+    expect(kept.map((log) => log.getMessage()), logs);
+    expect(keptStatistics, isNotEmpty);
+    expect(keptStatistics, hasLength(statistics));
+  }, skip: Platform.isLinux || Platform.isWindows);
+
+  testWidgets(
+      'a media information session that runs after leaving the history '
+      'has its information', (tester) async {
+    final completed = Completer<MediaInformationSession>();
+    final session = await MediaInformationSession.create(
+      ['-v', 'error', '-hide_banner', '-print_format', 'json', '-show_format',
+        '-show_streams', '-f', 'lavfi', '-i', 'sine=duration=1'],
+      completed.complete,
+    );
+    await _pushOutOfHistory();
+
+    await FFmpegKitConfig.asyncGetMediaInformationExecute(session);
+    await completed.future.timeout(const Duration(seconds: 60));
+
+    expect(session.getMediaInformation()?.getStreams(), isNotEmpty);
+  }, skip: Platform.isLinux || Platform.isWindows);
+}
+
+// Creates 10 sessions, as many as the session history holds, so it drops every
+// older one.
+Future<void> _pushOutOfHistory() async {
+  for (var i = 0; i < 10; i++) {
+    await FFmpegSession.create(['-version']);
+  }
+}
+
+Future<void> _until(bool Function() done) async {
+  for (var i = 0; i < 50 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
 }

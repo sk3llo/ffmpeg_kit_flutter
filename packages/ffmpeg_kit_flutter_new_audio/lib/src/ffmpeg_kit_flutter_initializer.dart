@@ -248,6 +248,9 @@ class FFmpegKitInitializer {
           started.setMediaInformation(current.getMediaInformation());
         }
       }
+      // Android, iOS and macOS release the native session once the object
+      // made at its creation is collected, so the callbacks must get that
+      // object, which the app may keep, rather than [current].
       final Session? session = started ?? current;
       if (session != null) {
         if (session.isFFmpeg()) {

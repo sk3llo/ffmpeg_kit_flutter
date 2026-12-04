@@ -90,6 +90,7 @@ abstract class AbstractSession extends Session {
         session._sessionId,
         logRedirectionStrategy,
       );
+      FFmpegKitFactory.releaseWhenCollected(session);
 
       return session;
     } on PlatformException catch (e, stack) {
@@ -151,6 +152,7 @@ abstract class AbstractSession extends Session {
         session._sessionId,
         logRedirectionStrategy,
       );
+      FFmpegKitFactory.releaseWhenCollected(session);
 
       return session;
     } on PlatformException catch (e, stack) {
@@ -208,6 +210,7 @@ abstract class AbstractSession extends Session {
         session._sessionId,
         LogRedirectionStrategy.neverPrintLogs,
       );
+      FFmpegKitFactory.releaseWhenCollected(session);
 
       return session;
     } on PlatformException catch (e, stack) {
