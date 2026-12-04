@@ -47,8 +47,6 @@ final logRedirectionStrategyMap = new Map<int, LogRedirectionStrategy>();
 final activeSessionMap = new Map<int, AbstractSession>();
 
 class FFmpegKitFactory {
-  // releaseSession isn't in ffmpeg_kit_flutter_platform_interface, which is
-  // the upstream package.
   static const _methodChannel = MethodChannel(
     'flutter.arthenica.com/ffmpeg_kit',
   );
@@ -258,10 +256,8 @@ class FFmpegKitFactory {
     logRedirectionStrategyMap.remove(sessionId);
   }
 
-  // On Android, iOS and macOS the plugin keeps each session it creates
-  // findable, also after the session history drops it, until the Dart object
-  // made for it at creation is collected. Linux and Windows don't answer
-  // releaseSession yet, so its error is ignored.
+  // The Android, iOS and macOS plugins keep the native session until
+  // [session] is collected.
   static void releaseWhenCollected(Session session) {
     final sessionId = session.getSessionId();
     if (sessionId != null) {
@@ -272,7 +268,7 @@ class FFmpegKitFactory {
   static void _releaseNativeSession(int sessionId) {
     _methodChannel.invokeMethod<void>('releaseSession', {
       'sessionId': sessionId,
-    }).catchError((Object _) {});
+    }).catchError((Object _) {}, test: (e) => e is MissingPluginException);
   }
 
   static DateTime? validDate(int? time) {
