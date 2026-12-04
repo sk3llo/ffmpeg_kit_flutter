@@ -45,6 +45,8 @@ class FakeNative {
         return _create(1, (args['arguments'] as List).cast<String>());
       case 'ffprobeSession':
         return _create(2, (args['arguments'] as List).cast<String>());
+      case 'mediaInformationSession':
+        return _create(3, (args['arguments'] as List).cast<String>());
       case 'getSession':
         if (_evicted.containsKey(id)) {
           throw PlatformException(
@@ -55,9 +57,15 @@ class FakeNative {
         return sessions[id];
       case 'asyncFFmpegSessionExecute':
       case 'asyncFFprobeSessionExecute':
+      case 'asyncMediaInformationSessionExecute':
         executed.add(id!);
-        sessions[id]!['state'] = SessionState.running.index;
+        sessions[id]!
+          ..['state'] = SessionState.running.index
+          ..['startTime'] =
+              DateTime(2026, 12, 1, 0, 0, 1).millisecondsSinceEpoch;
         return null;
+      case 'getMediaInformation':
+        return sessions[id]?['mediaInformation'];
       case 'abstractSessionGetState':
         return sessions[id]?['state'];
       case 'abstractSessionGetReturnCode':
@@ -107,13 +115,24 @@ class FakeNative {
 
   /// Marks the session finished with [returnCode] and sends its completion
   /// event. A session that ran to its end is completed whatever its return
-  /// code; only an exception makes it failed.
-  void complete(int sessionId, int returnCode) {
-    (sessions[sessionId] ?? _evicted[sessionId])!
+  /// code; only an exception makes it failed. The event carries only the
+  /// session id, as on Linux and Windows, unless [wholeSession] is set, as on
+  /// Android, iOS and macOS.
+  void complete(
+    int sessionId,
+    int returnCode, {
+    Map<String, Object?>? mediaInformation,
+    bool wholeSession = false,
+  }) {
+    final session = (sessions[sessionId] ?? _evicted[sessionId])!
       ..['state'] = SessionState.completed.index
       ..['returnCode'] = returnCode;
+    if (mediaInformation != null) {
+      session['mediaInformation'] = mediaInformation;
+    }
     _send({
-      'FFmpegKitCompleteCallbackEvent': {'sessionId': sessionId},
+      'FFmpegKitCompleteCallbackEvent':
+          wholeSession ? {...session} : {'sessionId': sessionId},
     });
   }
 

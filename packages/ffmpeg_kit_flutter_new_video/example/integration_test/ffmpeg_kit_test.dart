@@ -75,9 +75,9 @@ void main() {
 
     await allCompleted.future.timeout(const Duration(seconds: 60));
     await Future<void>.delayed(const Duration(seconds: 1));
-    expect(completed, hasLength(count));
-    for (final session in started) {
-      expect(completed, contains(same(session)));
-    }
+    expect(
+      completed.map((s) => s.getSessionId()),
+      unorderedEquals(started.map((s) => s.getSessionId())),
+    );
   });
 }
