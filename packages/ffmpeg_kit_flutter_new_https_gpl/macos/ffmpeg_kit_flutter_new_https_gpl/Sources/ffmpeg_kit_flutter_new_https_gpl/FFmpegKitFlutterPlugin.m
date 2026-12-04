@@ -76,6 +76,10 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
   // and Dart calls releaseSession. The session history can drop a session
   // Dart still uses, so lookups check here first.
   NSMutableDictionary<NSNumber*, AbstractSession*>* retainedSessions;
+  // Retained sessions the session history has dropped. FFmpegKit adds a log
+  // line or statistics entry to a session only while the history has it, so
+  // the plugin adds them to these.
+  NSMutableSet<NSNumber*>* droppedSessions;
 }
 
 - (instancetype)init {
@@ -85,6 +89,7 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
     statisticsEnabled = false;
     asyncDispatchQueue = dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0);
     retainedSessions = [[NSMutableDictionary alloc] init];
+    droppedSessions = [[NSMutableSet alloc] init];
 
     NSLog(@"FFmpegKitFlutterPlugin %p created.\n", self);
   }
@@ -137,6 +142,10 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
   }];
 
   [FFmpegKitConfig enableLogCallback: ^(Log* log){
+    AbstractSession* dropped = [self droppedSession:[log getSessionId] addedBeforeDrop:^BOOL(AbstractSession* session) {
+      return [[session getLogs] lastObject] == log;
+    }];
+    [dropped addLog:log];
     if (self->logsEnabled) {
       NSDictionary *dictionary = [FFmpegKitFlutterPlugin toLogDictionary:log];
       dispatch_async(dispatch_get_main_queue(), ^() {
@@ -146,6 +155,12 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
   }];
 
   [FFmpegKitConfig enableStatisticsCallback:^(Statistics* statistics){
+    AbstractSession* dropped = [self droppedSession:[statistics getSessionId] addedBeforeDrop:^BOOL(AbstractSession* session) {
+      return [session isFFmpeg] && [[(FFmpegSession*)session getStatistics] lastObject] == statistics;
+    }];
+    if ([dropped isFFmpeg]) {
+      [(FFmpegSession*)dropped addStatistics:statistics];
+    }
     if (self->statisticsEnabled) {
       NSDictionary *dictionary = [FFmpegKitFlutterPlugin toStatisticsDictionary:statistics];
       dispatch_async(dispatch_get_main_queue(), ^() {
@@ -492,8 +507,28 @@ extern int const AbstractSessionDefaultTimeoutForAsynchronousMessagesInTransmit;
 - (void)releaseSession:(NSNumber*)sessionId result:(FlutterResult)result {
   @synchronized (retainedSessions) {
     [retainedSessions removeObjectForKey:@([sessionId longValue])];
+    [droppedSessions removeObject:@([sessionId longValue])];
   }
   result(nil);
+}
+
+// The retained session the current log line or statistics entry belongs to,
+// if the session history has dropped it and FFmpegKit didn't add the entry
+// before the drop. FFmpegKit calls back on a single thread, so an entry it
+// added is still the session's last one here.
+- (AbstractSession*)droppedSession:(long)sessionId addedBeforeDrop:(BOOL (^)(AbstractSession*))addedBeforeDrop {
+  NSNumber* key = @(sessionId);
+  @synchronized (retainedSessions) {
+    AbstractSession* session = retainedSessions[key];
+    if (session == nil || [droppedSessions containsObject:key]) {
+      return session;
+    }
+    if ([FFmpegKitConfig getSession:sessionId] != nil) {
+      return nil;
+    }
+    [droppedSessions addObject:key];
+    return addedBeforeDrop(session) ? nil : session;
+  }
 }
 
 - (void)abstractSessionGetEndTime:(NSNumber*)sessionId result:(FlutterResult)result {

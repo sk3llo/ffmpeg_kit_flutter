@@ -41,10 +41,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 
 import io.flutter.embedding.engine.plugins.FlutterPlugin;
 import io.flutter.embedding.engine.plugins.activity.ActivityAware;
@@ -131,6 +133,11 @@ public class FFmpegKitFlutterPlugin implements FlutterPlugin, ActivityAware, Met
     // uses, so lookups check here first.
     private final Map<Long, Session> retainedSessions = new ConcurrentHashMap<>();
 
+    // Retained sessions the session history has dropped. FFmpegKit adds a log line or
+    // statistics entry to a session only while the history has it, so the plugin adds
+    // them to these.
+    private final Set<Long> droppedSessions = ConcurrentHashMap.newKeySet();
+
     // FFmpegKit's native callbacks are global (last registration wins), so they are
     // registered exactly once and dispatch to every attached plugin instance that has
     // a live event sink. Registering them per-instance let the most recently attached
@@ -160,6 +167,7 @@ public class FFmpegKitFlutterPlugin implements FlutterPlugin, ActivityAware, Met
 
         FFmpegKitConfig.enableLogCallback(log -> {
             for (FFmpegKitFlutterPlugin plugin : attachedPlugins) {
+                plugin.keepLog(log);
                 if (plugin.logsEnabled.get() && plugin.eventSink != null) {
                     plugin.emitLog(log);
                 }
@@ -168,6 +176,7 @@ public class FFmpegKitFlutterPlugin implements FlutterPlugin, ActivityAware, Met
 
         FFmpegKitConfig.enableStatisticsCallback(statistics -> {
             for (FFmpegKitFlutterPlugin plugin : attachedPlugins) {
+                plugin.keepStatistics(statistics);
                 if (plugin.statisticsEnabled.get() && plugin.eventSink != null) {
                     plugin.emitStatistics(statistics);
                 }
@@ -581,6 +590,7 @@ public class FFmpegKitFlutterPlugin implements FlutterPlugin, ActivityAware, Met
             case "releaseSession":
                 if (sessionId != null) {
                     retainedSessions.remove(sessionId.longValue());
+                    droppedSessions.remove(sessionId.longValue());
                     resultHandler.successAsync(result, null);
                 } else {
                     resultHandler.errorAsync(result, "INVALID_SESSION", "Invalid session id.");
@@ -730,6 +740,43 @@ public class FFmpegKitFlutterPlugin implements FlutterPlugin, ActivityAware, Met
     private Session findSession(@NonNull final Integer sessionId) {
         final Session session = retainedSessions.get(sessionId.longValue());
         return session != null ? session : FFmpegKitConfig.getSession(sessionId.longValue());
+    }
+
+    private void keepLog(final com.antonkarpenko.ffmpegkit.Log log) {
+        final Session session = droppedSession(log.getSessionId(), s -> last(s.getLogs()) == log);
+        if (session != null) {
+            session.addLog(log);
+        }
+    }
+
+    private void keepStatistics(final Statistics statistics) {
+        final Session session = droppedSession(statistics.getSessionId(),
+                s -> s.isFFmpeg() && last(((FFmpegSession) s).getStatistics()) == statistics);
+        if (session != null && session.isFFmpeg()) {
+            ((FFmpegSession) session).addStatistics(statistics);
+        }
+    }
+
+    // The retained session the current log line or statistics entry belongs to, if the
+    // session history has dropped it and FFmpegKit didn't add the entry before the drop.
+    // FFmpegKit calls back on a single thread, so an entry it added is still the
+    // session's last one here.
+    @Nullable
+    private Session droppedSession(final long sessionId, final Predicate<Session> addedBeforeDrop) {
+        final Session session = retainedSessions.get(sessionId);
+        if (session == null || droppedSessions.contains(sessionId)) {
+            return session;
+        }
+        if (FFmpegKitConfig.getSession(sessionId) != null) {
+            return null;
+        }
+        droppedSessions.add(sessionId);
+        return addedBeforeDrop.test(session) ? null : session;
+    }
+
+    @Nullable
+    private static Object last(final List<?> list) {
+        return list.isEmpty() ? null : list.get(list.size() - 1);
     }
 
     protected void abstractSessionGetEndTime(@NonNull final Integer sessionId, @NonNull final Result result) {
