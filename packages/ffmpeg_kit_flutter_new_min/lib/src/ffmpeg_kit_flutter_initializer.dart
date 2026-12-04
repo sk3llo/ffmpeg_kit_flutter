@@ -23,6 +23,7 @@ import 'package:ffmpeg_kit_flutter_platform_interface/ffmpeg_kit_flutter_platfor
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../abstract_session.dart';
 import '../arch_detect.dart';
 import '../ffmpeg_kit_config.dart';
 import '../ffmpeg_session.dart';
@@ -231,8 +232,14 @@ class FFmpegKitInitializer {
 
   void _processCompleteCallbackEvent(Map<dynamic, dynamic> event) {
     final int sessionId = event["sessionId"];
+    final Session? active = FFmpegKitFactory.removeActiveSession(sessionId);
+    // A session started elsewhere, such as by another engine, is looked up;
+    // the history may have dropped it already.
+    final Future<Session?> found = active != null
+        ? Future<Session?>.value(active)
+        : FFmpegKitConfig.getSession(sessionId).catchError((Object _) => null);
 
-    FFmpegKitConfig.getSession(sessionId).then((Session? session) {
+    found.then((Session? session) {
       if (session != null) {
         if (session.isFFmpeg()) {
           final ffmpegSession = session as FFmpegSession;
@@ -316,7 +323,27 @@ class FFmpegKitInitializer {
           }
         }
       }
-    });
+    }).whenComplete(() => _releaseCallbacks(sessionId));
+  }
+
+  // Log and statistics events sent before the completion can arrive after it,
+  // so their callbacks stay until the native side holds no more messages for
+  // the session.
+  Future<void> _releaseCallbacks(int sessionId) async {
+    FFmpegKitFactory.removeCompleteCallbacks(sessionId);
+    final deadline = DateTime.now().add(
+      const Duration(
+        milliseconds:
+            AbstractSession.defaultTimeoutForAsynchronousMessagesInTransmit,
+      ),
+    );
+    try {
+      while ((await FFmpegKitConfig.messagesInTransmit(sessionId) ?? 0) > 0 &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    } catch (_) {}
+    FFmpegKitFactory.removeLogAndStatisticsCallbacks(sessionId);
   }
 
   Future<int?> _getLogLevel() async {

@@ -4,6 +4,7 @@ import 'package:ffmpeg_kit_flutter_new/ffmpeg_session.dart';
 import 'package:ffmpeg_kit_flutter_new/log.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:ffmpeg_kit_flutter_new/session_state.dart';
+import 'package:ffmpeg_kit_flutter_new/src/ffmpeg_kit_factory.dart';
 import 'package:ffmpeg_kit_flutter_new/statistics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -112,6 +113,57 @@ void main() {
       expect(completed!.getCommand(), '-i a.mp4 a.mkv');
       expect(await completed!.getState(), SessionState.completed);
       expect(ReturnCode.isSuccess(await completed!.getReturnCode()), isTrue);
+    },
+  );
+
+  test(
+    'a session dropped from the history gets its complete callback, once',
+    () async {
+      final completed = <FFmpegSession>[];
+      final session = await FFmpegKit.executeAsync(
+        '-i a.mp4 a.mkv',
+        completed.add,
+      );
+      final id = session.getSessionId()!;
+
+      native
+        ..evict(id)
+        ..complete(id, 0)
+        ..complete(id, 0);
+      await settle();
+
+      expect(completed, hasLength(1));
+      expect(completed.single, same(session));
+    },
+  );
+
+  test(
+    'a session\'s callbacks are released once its last events have arrived',
+    () async {
+      final logs = <String>[];
+      final session = await FFmpegKit.executeAsync(
+        '-i a.mp4 a.mkv',
+        (_) {},
+        (Log log) => logs.add(log.getMessage()),
+        (_) {},
+      );
+      final id = session.getSessionId()!;
+
+      native.inTransmit[id] = 1;
+      native
+        ..complete(id, 0)
+        ..log(id, 'after the completion');
+      await settle();
+
+      expect(logs, ['after the completion']);
+      expect(ffmpegSessionCompleteCallbackMap, isNot(contains(id)));
+      expect(logCallbackMap, contains(id));
+
+      native.inTransmit[id] = 0;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(logCallbackMap, isNot(contains(id)));
+      expect(statisticsCallbackMap, isNot(contains(id)));
     },
   );
 

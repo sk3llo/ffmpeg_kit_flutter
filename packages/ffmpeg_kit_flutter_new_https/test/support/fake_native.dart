@@ -13,6 +13,11 @@ class FakeNative {
 
   final Map<int, Map<String, Object?>> sessions = {};
   final List<int> executed = [];
+
+  /// Log and statistics messages the native side still holds, per session.
+  final Map<int, int> inTransmit = {};
+
+  final Map<int, Map<String, Object?>> _evicted = {};
   MockStreamHandlerEventSink? _sink;
   int _nextId = 1;
 
@@ -41,6 +46,12 @@ class FakeNative {
       case 'ffprobeSession':
         return _create(2, (args['arguments'] as List).cast<String>());
       case 'getSession':
+        if (_evicted.containsKey(id)) {
+          throw PlatformException(
+            code: 'SESSION_NOT_FOUND',
+            message: 'Session not found.',
+          );
+        }
         return sessions[id];
       case 'asyncFFmpegSessionExecute':
       case 'asyncFFprobeSessionExecute':
@@ -52,7 +63,7 @@ class FakeNative {
       case 'abstractSessionGetReturnCode':
         return sessions[id]?['returnCode'];
       case 'messagesInTransmit':
-        return 0;
+        return inTransmit[id] ?? 0;
       case 'abstractSessionThereAreAsynchronousMessagesInTransmit':
         return false;
       default:
@@ -98,12 +109,19 @@ class FakeNative {
   /// event. A session that ran to its end is completed whatever its return
   /// code; only an exception makes it failed.
   void complete(int sessionId, int returnCode) {
-    sessions[sessionId]!
+    (sessions[sessionId] ?? _evicted[sessionId])!
       ..['state'] = SessionState.completed.index
       ..['returnCode'] = returnCode;
     _send({
       'FFmpegKitCompleteCallbackEvent': {'sessionId': sessionId},
     });
+  }
+
+  /// Drops the session from the history while it keeps running, the way the
+  /// native side does once 10 newer sessions push it out. Looking it up then
+  /// fails with SESSION_NOT_FOUND, as on Android, iOS, macOS and Windows.
+  void evict(int sessionId) {
+    _evicted[sessionId] = sessions.remove(sessionId)!;
   }
 
   void _send(Object event) {
@@ -118,8 +136,8 @@ class FakeNative {
   }
 }
 
-/// Lets queued events and the futures they start (the completion callback
-/// looks the session up through the method channel) run to the end.
+/// Lets queued events, and the method-channel calls they start, run to the
+/// end.
 Future<void> settle() async {
   for (var i = 0; i < 10; i++) {
     await Future<void>.delayed(Duration.zero);
