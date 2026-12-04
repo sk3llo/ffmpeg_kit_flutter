@@ -12,10 +12,9 @@ import 'support/fake_native.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('a call during setup waits for it, and a failed setup runs again',
+  test('a call during setup waits for it, and a failed setup runs again, once',
       () async {
-    final firstGetLogLevel = Completer<Object?>();
-    var getLogLevelCalls = 0;
+    final getLogLevelReplies = <Completer<Object?>>[];
     var enableRedirectionCalls = 0;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -28,10 +27,9 @@ void main() {
       (call) async {
         switch (call.method) {
           case 'getLogLevel':
-            getLogLevelCalls++;
-            return getLogLevelCalls == 1
-                ? firstGetLogLevel.future
-                : Level.avLogInfo;
+            final reply = Completer<Object?>();
+            getLogLevelReplies.add(reply);
+            return reply.future;
           case 'enableRedirection':
             enableRedirectionCalls++;
             return null;
@@ -51,16 +49,31 @@ void main() {
         FFmpegKitConfig.init().whenComplete(() => secondDone = true);
     await settle();
     expect(secondDone, isFalse);
+    expect(getLogLevelReplies, hasLength(1));
 
-    final firstFails = expectLater(first, throwsA('_getLogLevel failed.'));
+    // The first caller retries as soon as it gets the error, before the
+    // second caller has seen it.
+    Future<void>? retry;
+    final firstFails = first.then<void>(
+      (_) => fail('the first setup succeeded'),
+      onError: (Object error) {
+        expect(error, '_getLogLevel failed.');
+        retry = FFmpegKitConfig.init();
+      },
+    );
     final secondFails = expectLater(second, throwsA('_getLogLevel failed.'));
-    firstGetLogLevel.completeError(PlatformException(code: 'TEST'));
+    getLogLevelReplies[0].completeError(PlatformException(code: 'TEST'));
     await firstFails;
     await secondFails;
     expect(enableRedirectionCalls, 0);
 
-    await FFmpegKitConfig.init();
-    expect(getLogLevelCalls, 2);
+    final fourth = FFmpegKitConfig.init();
+    await settle();
+    expect(getLogLevelReplies, hasLength(2));
+    getLogLevelReplies[1].complete(Level.avLogInfo);
+    await retry;
+    await fourth;
+    expect(getLogLevelReplies, hasLength(2));
     expect(enableRedirectionCalls, 1);
     expect(FFmpegKitConfig.getLogLevel(), Level.avLogInfo);
   });
