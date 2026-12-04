@@ -453,7 +453,7 @@ static void method_call_cb(FlMethodChannel* /*channel*/, FlMethodCall* call,
   } else if (g_strcmp0(method, "abstractSessionGetFailStackTrace") == 0) {
     NEED(session_get_fail_stack_trace); SESSION_ID(id);
     OK(take_string(self, self->session_get_fail_stack_trace(id)));
-  } else if (g_strcmp0(method, "thereAreAsynchronousMessagesInTransmit") == 0) {
+  } else if (g_strcmp0(method, "abstractSessionThereAreAsynchronousMessagesInTransmit") == 0) {
     NEED(session_there_are_async_messages); SESSION_ID(id);
     OK(fl_value_new_bool(self->session_there_are_async_messages(id) != 0));
   } else if (g_strcmp0(method, "abstractSessionGetLogs") == 0) {
