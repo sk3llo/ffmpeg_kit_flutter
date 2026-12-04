@@ -1,9 +1,9 @@
 name: ci
 
-# The generated packages are up to date; the Dart checks of all nine packages on the oldest Flutter
-# the plugin supports and on the current stable; the script tests; and builds for every platform. The
-# builds download the published FFmpegKit bundles (GitHub releases) and AARs (Maven Central); no
-# secrets are needed.
+# The generated packages are up to date, and their SHA-256 pins match the native releases; the Dart
+# checks of all nine packages on the oldest Flutter the plugin supports and on the current stable;
+# the script tests; and builds for every platform. The builds download the published FFmpegKit
+# bundles (GitHub releases) and AARs (Maven Central); no secrets are needed.
 on:
   pull_request:
   push:
@@ -34,6 +34,17 @@ jobs:
       - uses: dart-lang/setup-dart@v1
       - run: dart pub get --directory=tool
       - run: dart run tool/generate.dart --check
+
+  pins:
+    name: pinned SHA-256s match the native releases
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get --directory=tool
+      - run: dart run tool/release.dart --check --digests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   static:
     name: analyze, test, dry-run (Flutter ${{ matrix.flutter }})

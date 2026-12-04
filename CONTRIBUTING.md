@@ -57,7 +57,7 @@ dart run tool/release.dart --check --native 9.1 --digests --maven 3.0.0 --checks
 `--digests` reads each archive's SHA-256 from its GitHub release, so upload the native release's
 assets first. The packages refuse a download with another SHA-256, so a replaced asset fails the
 build rather than reaching an app. Before publishing, `dart run tool/release.dart --check --digests`
-should report no file to change.
+should report no file to change. CI runs it too: `--check` exits 1 when a file would change.
 
 Without `--check` it writes the files and regenerates the eight packages and `README.md`. Each
 package is then published from its folder with `flutter pub publish`.

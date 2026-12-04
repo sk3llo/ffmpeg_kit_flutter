@@ -15,7 +15,7 @@
 //   --changelog  an entry to put at the top of every package's CHANGELOG.md; {version}, {variant},
 //                {package}, {maven} and {native} are filled in per package. A CHANGELOG that
 //                already starts with that version is left alone.
-//   --check      print what would change, and change nothing
+//   --check      print what would change, change nothing, and exit 1 if anything would
 //
 // The native release, the Maven version and full-gpl's version, checksums and digests are set in
 // packages/ffmpeg_kit_flutter_new; the other packages' versions, checksums and digests in
@@ -342,7 +342,7 @@ Future<void> main(List<String> args) async {
     '${check ? 'would change' : 'changed'} ${changed.length} files'
     '${changed.isEmpty ? '' : ':\n  ${changed.join('\n  ')}'}',
   );
-  if (check) return;
+  if (check) exit(changed.isEmpty ? 0 : 1);
   for (final path in changed) {
     File(path).writeAsStringSync(files[path]!);
   }
