@@ -1,7 +1,9 @@
 import 'package:ffmpeg_kit_flutter_new_min_gpl/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_min_gpl/ffmpeg_kit_config.dart';
 import 'package:ffmpeg_kit_flutter_new_min_gpl/ffmpeg_session.dart';
+import 'package:ffmpeg_kit_flutter_new_min_gpl/ffprobe_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_min_gpl/log.dart';
+import 'package:ffmpeg_kit_flutter_new_min_gpl/media_information_session.dart';
 import 'package:ffmpeg_kit_flutter_new_min_gpl/return_code.dart';
 import 'package:ffmpeg_kit_flutter_new_min_gpl/session_state.dart';
 import 'package:ffmpeg_kit_flutter_new_min_gpl/src/ffmpeg_kit_factory.dart';
@@ -164,6 +166,43 @@ void main() {
 
       expect(logCallbackMap, isNot(contains(id)));
       expect(statisticsCallbackMap, isNot(contains(id)));
+    },
+  );
+
+  test('the complete callback\'s session has its start time', () async {
+    FFmpegSession? completed;
+    final session = await FFmpegKit.executeAsync(
+      '-i a.mp4 a.mkv',
+      (s) => completed = s,
+    );
+    expect(session.getStartTime(), isNull);
+
+    native.complete(session.getSessionId()!, 0);
+    await settle();
+
+    expect(completed!.getStartTime(), isNotNull);
+  });
+
+  test(
+    'a media information session\'s complete callback has its information',
+    () async {
+      MediaInformationSession? completed;
+      final session = await FFprobeKit.getMediaInformationAsync(
+        'in.mp4',
+        (s) => completed = s,
+      );
+
+      native.complete(
+        session.getSessionId()!,
+        0,
+        mediaInformation: {
+          'format': {'filename': 'in.mp4'},
+        },
+        wholeSession: true,
+      );
+      await settle();
+
+      expect(completed!.getMediaInformation()?.getFilename(), 'in.mp4');
     },
   );
 
