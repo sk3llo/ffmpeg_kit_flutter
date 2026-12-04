@@ -93,10 +93,12 @@ jobs:
       matrix:
         package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}/example
+    env:
+      DEVICE_CHECKS: integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -104,19 +106,43 @@ jobs:
           channel: stable
           cache: true
       - name: boot an iPhone simulator
+        timeout-minutes: 10
         run: |
           udid=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           print(next(d["udid"] for runtime, ds in sorted(devices.items(), reverse=True)
                      if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")))')
-          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
           echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
-      # A simulator app launch occasionally hangs; without a limit it holds the job for an hour.
-      - timeout-minutes: 20
-        run: flutter test integration_test/checks_test.dart integration_test/ffmpeg_kit_test.dart integration_test/font_directory_test.dart -d "$SIMULATOR"
+      # Flutter can miss the VM service address that a launched app logs, and then waits for it
+      # without a limit (flutter/flutter#181771). A run that hits the step's limit runs once more; a
+      # run that finishes, passing or failing, doesn't. Remove the retry once stable Flutter includes
+      # flutter/flutter#193142.
+      - name: device checks
+        id: checks
+        timeout-minutes: 20
+        continue-on-error: true
+        run: |
+          status=0
+          flutter test ${{ env.DEVICE_CHECKS }} -d "$SIMULATOR" || status=$?
+          touch "$GITHUB_WORKSPACE/ios-checks-finished"
+          exit "$status"
+      # The hung `flutter test` outlives the step and would go on to its other test files on this
+      # simulator, alongside the retry, so stop it first. Leave the simulator running: its hung app
+      # doesn't affect the retry, and the first app launch after a boot is the likeliest to hang.
+      - name: device checks, after a hang
+        if: steps.checks.outcome != 'success' && hashFiles('ios-checks-finished') == ''
+        timeout-minutes: 25
+        run: |
+          pkill -KILL -f "flutter_tools.snapshot.*-d $SIMULATOR" || true
+          flutter test ${{ env.DEVICE_CHECKS }} -d "$SIMULATOR"
+      - name: device checks failed
+        if: steps.checks.outcome != 'success' && hashFiles('ios-checks-finished') != ''
+        run: exit 1
       - name: TLS checks
         continue-on-error: true
+        timeout-minutes: 10
         run: flutter test integration_test/checks_tls_test.dart -d "$SIMULATOR"
 
   linux:
