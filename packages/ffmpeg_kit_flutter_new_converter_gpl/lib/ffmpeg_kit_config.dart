@@ -384,9 +384,9 @@ class FFmpegKitConfig {
 
   /// Sets the log level.
   static Future<void> setLogLevel(int logLevel) async {
-    FFmpegKitFactory.setLogLevel(logLevel);
     try {
       await init();
+      FFmpegKitFactory.setLogLevel(logLevel);
       return await _platform.ffmpegKitConfigSetLogLevel(logLevel);
     } on PlatformException catch (e, stack) {
       print("Plugin setLogLevel error: ${e.message}");
