@@ -90,6 +90,37 @@ void main() {
     }
   });
 
+  testWidgets('every session of a batch started at once completes or fails',
+      (tester) async {
+    const count = 12;
+    final outcomes = <int, String>{};
+    final allDone = Completer<void>();
+    void record(int i, String outcome) {
+      expect(outcomes, isNot(contains(i)));
+      outcomes[i] = outcome;
+      if (outcomes.length == count && !allDone.isCompleted) {
+        allDone.complete();
+      }
+    }
+
+    // Not awaited one by one: all 12 sessions are created before the first is
+    // started, so the 10-session history has dropped the first two by then.
+    await Future.wait([
+      for (var i = 0; i < count; i++)
+        FFmpegKit.executeAsync(
+          '-hide_banner -f lavfi -i sine=duration=0.1 -f null -',
+          (session) => record(i, 'completed'),
+        ).then((_) {}, onError: (Object _) => record(i, 'failed')),
+    ]);
+
+    await allDone.future.timeout(const Duration(seconds: 60));
+    await Future<void>.delayed(const Duration(seconds: 1));
+    expect(outcomes, hasLength(count));
+    if (!Platform.isLinux && !Platform.isWindows) {
+      expect(outcomes.values, everyElement('completed'));
+    }
+  });
+
   // Linux and Windows look sessions up in libffmpegkit's C API, which still
   // drops them with the history (#188).
   testWidgets('a session the app holds stays findable after 10 newer ones',
