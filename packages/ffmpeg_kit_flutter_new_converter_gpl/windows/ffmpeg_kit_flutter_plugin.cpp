@@ -255,6 +255,7 @@ bool FFmpegKitFlutterPlugin::LoadLibrary() {
     LOAD_FN(fn_get_last_completed_session_json_, FnStrVoid, "ffmpegkit_get_last_completed_session_json");
     LOAD_FN(fn_get_sessions_json_, FnStrVoid, "ffmpegkit_get_sessions_json");
     LOAD_FN(fn_clear_sessions_, FnVoid, "ffmpegkit_clear_sessions");
+    LOAD_FN(fn_release_session_, FnVoidLong, "ffmpegkit_release_session");
     LOAD_FN(fn_get_sessions_by_state_json_, FnStrInt, "ffmpegkit_get_sessions_by_state_json");
     LOAD_FN(fn_get_ffmpeg_sessions_json_, FnStrVoid, "ffmpegkit_get_ffmpeg_sessions_json");
     LOAD_FN(fn_get_ffprobe_sessions_json_, FnStrVoid, "ffmpegkit_get_ffprobe_sessions_json");
@@ -953,6 +954,10 @@ void FFmpegKitFlutterPlugin::HandleMethodCall(
     }
     else if (method == "clearSessions") {
         if (fn_clear_sessions_) fn_clear_sessions_();
+        result->Success(flutter::EncodableValue());
+    }
+    else if (method == "releaseSession" && fn_release_session_) {
+        fn_release_session_((long)GetIntArg(args, "sessionId"));
         result->Success(flutter::EncodableValue());
     }
     else if (method == "getSessionsByState") {

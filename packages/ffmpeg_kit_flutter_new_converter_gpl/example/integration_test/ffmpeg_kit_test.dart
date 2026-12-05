@@ -116,13 +116,9 @@ void main() {
     await allDone.future.timeout(const Duration(seconds: 60));
     await Future<void>.delayed(const Duration(seconds: 1));
     expect(outcomes, hasLength(count));
-    if (!Platform.isLinux && !Platform.isWindows) {
-      expect(outcomes.values, everyElement('completed'));
-    }
+    expect(outcomes.values, everyElement('completed'));
   });
 
-  // Linux and Windows look sessions up in libffmpegkit's C API, which still
-  // drops them with the history (#188).
   testWidgets('a session the app holds stays findable after 10 newer ones',
       (tester) async {
     const command = '-hide_banner -f lavfi -i sine=duration=0.1 -f null -';
@@ -131,7 +127,7 @@ void main() {
       await FFmpegKit.execute(command);
     }
     expect(ReturnCode.isSuccess(await first.getReturnCode()), isTrue);
-  }, skip: Platform.isLinux || Platform.isWindows);
+  });
 
   testWidgets('a session that runs after leaving the history keeps its logs',
       (tester) async {
@@ -156,7 +152,7 @@ void main() {
     expect(kept.map((log) => log.getMessage()), logs);
     expect(keptStatistics, isNotEmpty);
     expect(keptStatistics, hasLength(statistics));
-  }, skip: Platform.isLinux || Platform.isWindows);
+  });
 
   testWidgets(
       'a media information session that runs after leaving the history '
@@ -173,7 +169,7 @@ void main() {
     await completed.future.timeout(const Duration(seconds: 60));
 
     expect(session.getMediaInformation()?.getStreams(), isNotEmpty);
-  }, skip: Platform.isLinux || Platform.isWindows);
+  });
 }
 
 // Creates 10 sessions, as many as the session history holds, so it drops every
