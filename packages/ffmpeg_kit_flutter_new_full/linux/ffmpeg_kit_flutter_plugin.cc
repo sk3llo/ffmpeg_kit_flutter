@@ -214,6 +214,14 @@ static FlValue* take_json(FFmpegKitFlutterPlugin* self, char* json) {
   return value;
 }
 
+static gboolean session_in_history(FFmpegKitFlutterPlugin* self, long session_id) {
+  if (self->get_session_json == NULL) return FALSE;
+  char* json = self->get_session_json(session_id);
+  if (json == NULL) return FALSE;
+  if (self->native_free != NULL) self->native_free(json);
+  return TRUE;
+}
+
 static FlValue* take_string(FFmpegKitFlutterPlugin* self, char* str) {
   FlValue* value = str != NULL ? fl_value_new_string(str) : fl_value_new_null();
   if (str != NULL && self->native_free != NULL) self->native_free(str);
@@ -429,6 +437,11 @@ static void method_call_cb(FlMethodChannel* /*channel*/, FlMethodCall* call,
                         if (!arg_int(args, "sessionId", &var)) { \
                           response = error_response("invalid_arguments", "sessionId is required"); \
                           goto respond; }
+/* libffmpegkit's execute calls do nothing for a session its history has dropped,
+ * so without this check the call would succeed and no completion event would come. */
+#define IN_HISTORY(id) if (!session_in_history(self, (long)(id))) { \
+                         response = error_response("SESSION_NOT_FOUND", "Session not found."); \
+                         goto respond; }
 
   if (g_strcmp0(method, "ffmpegSession") == 0) {
     response = create_session(self, args, self->create_ffmpeg_session);
@@ -477,28 +490,28 @@ static void method_call_cb(FlMethodChannel* /*channel*/, FlMethodCall* call,
 
   /* --- execution --- */
   } else if (g_strcmp0(method, "ffmpegSessionExecute") == 0) {
-    NEED(ffmpeg_execute); SESSION_ID(id);
+    NEED(ffmpeg_execute); SESSION_ID(id); IN_HISTORY(id);
     run_execute_async(self, call, id, 0, 0);
     return;  /* responded from the worker */
   } else if (g_strcmp0(method, "ffprobeSessionExecute") == 0) {
-    NEED(ffprobe_execute); SESSION_ID(id);
+    NEED(ffprobe_execute); SESSION_ID(id); IN_HISTORY(id);
     run_execute_async(self, call, id, 0, 1);
     return;
   } else if (g_strcmp0(method, "mediaInformationSessionExecute") == 0) {
-    NEED(media_info_execute); SESSION_ID(id);
+    NEED(media_info_execute); SESSION_ID(id); IN_HISTORY(id);
     int64_t timeout = 5000; arg_int(args, "waitTimeout", &timeout);
     run_execute_async(self, call, id, (int)timeout, 2);
     return;
   } else if (g_strcmp0(method, "asyncFFmpegSessionExecute") == 0) {
-    NEED(async_ffmpeg_execute); SESSION_ID(id);
+    NEED(async_ffmpeg_execute); SESSION_ID(id); IN_HISTORY(id);
     self->async_ffmpeg_execute(id);
     OK(fl_value_new_null());
   } else if (g_strcmp0(method, "asyncFFprobeSessionExecute") == 0) {
-    NEED(async_ffprobe_execute); SESSION_ID(id);
+    NEED(async_ffprobe_execute); SESSION_ID(id); IN_HISTORY(id);
     self->async_ffprobe_execute(id);
     OK(fl_value_new_null());
   } else if (g_strcmp0(method, "asyncMediaInformationSessionExecute") == 0) {
-    NEED(async_media_info_execute); SESSION_ID(id);
+    NEED(async_media_info_execute); SESSION_ID(id); IN_HISTORY(id);
     int64_t timeout = 5000; arg_int(args, "waitTimeout", &timeout);
     self->async_media_info_execute(id, (int)timeout);
     OK(fl_value_new_null());
@@ -680,6 +693,7 @@ static void method_call_cb(FlMethodChannel* /*channel*/, FlMethodCall* call,
 #undef OK
 #undef NEED
 #undef SESSION_ID
+#undef IN_HISTORY
 
 respond:
   if (response == NULL) {
