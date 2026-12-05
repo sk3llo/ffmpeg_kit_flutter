@@ -13,7 +13,7 @@ variants:
     description: "FFmpeg Kit Minimal for Flutter. Supports Android, iOS, macOS and Windows platforms."
     summary: "Smallest build, core FFmpeg only"
     blurb: "the smallest build, with core FFmpeg only"
-    version: 5.0.0-beta.2
+    version: 5.0.0-beta.3
     migration_version: 5.0.0-beta.1
     gpl_components: null
     videotoolbox: true
@@ -37,7 +37,7 @@ variants:
     description: "FFmpeg Kit Min-GPL for Flutter. Supports Android, iOS, macOS and Windows platforms."
     summary: "Minimal plus GPL codecs (x264, x265, xvid, vid.stab)"
     blurb: "the minimal build plus the GPL video codecs"
-    version: 4.0.0-beta.2
+    version: 4.0.0-beta.3
     migration_version: 4.0.0-beta.1
     gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
     videotoolbox: true
@@ -61,7 +61,7 @@ variants:
     description: "FFmpeg Kit HTTPS for Flutter. Supports Android, iOS, macOS and Windows platforms."
     summary: "Adds TLS (`gnutls`) for `https://` inputs"
     blurb: "the minimal build plus TLS for `https://` inputs"
-    version: 4.0.0-beta.2
+    version: 4.0.0-beta.3
     migration_version: 4.0.0-beta.1
     gpl_components: null
     videotoolbox: false
@@ -85,7 +85,7 @@ variants:
     description: "FFmpeg Kit HTTPS-GPL for Flutter. Supports Android, iOS, macOS and Windows platforms."
     summary: "HTTPS plus GPL codecs"
     blurb: "the HTTPS build plus the GPL video codecs"
-    version: 4.0.0-beta.2
+    version: 4.0.0-beta.3
     migration_version: 4.0.0-beta.1
     gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
     videotoolbox: false
@@ -109,7 +109,7 @@ variants:
     description: "FFmpeg Kit Audio for Flutter. Supports Android, iOS, macOS and Windows platforms."
     summary: "Audio codecs (mp3, opus, vorbis, speex and others)"
     blurb: "a build focused on audio codecs"
-    version: 4.0.0-beta.2
+    version: 4.0.0-beta.3
     migration_version: 4.0.0-beta.1
     gpl_components: null
     videotoolbox: false
@@ -133,7 +133,7 @@ variants:
     description: "FFmpeg Kit Video for Flutter. Supports Android, iOS, macOS and Windows platforms."
     summary: "Video codecs (dav1d, vpx, theora, webp and others)"
     blurb: "a build focused on video codecs and subtitle rendering"
-    version: 4.0.0-beta.2
+    version: 4.0.0-beta.3
     migration_version: 4.0.0-beta.1
     gpl_components: null
     videotoolbox: false
@@ -157,7 +157,7 @@ variants:
     description: "FFmpeg Kit Converter-GPL for Flutter. FFmpeg with x264, x265, LAME, Opus, Vorbis, VP8/VP9, WebP and dav1d. Supports Android, iOS, macOS, Windows and Linux."
     summary: "Converting between common formats: x264, x265, lame, opus, vorbis, vpx, webp and dav1d (GPL)"
     blurb: "the encoders that converting between common audio and video formats needs (x264, x265, LAME, Opus, libvorbis, libvpx and libwebp) and the dav1d AV1 decoder, without the rest of the full build"
-    version: 2.0.0-beta.2
+    version: 2.0.0-beta.3
     migration_version: 2.0.0-beta.1
     gpl_components: "`x264`, `x265`"
     videotoolbox: true
@@ -181,7 +181,7 @@ variants:
     description: "FFmpeg Kit Full for Flutter. Supports Android, iOS, macOS and Windows platforms."
     summary: "Every library except the GPL codecs"
     blurb: "every supported library except the GPL codecs"
-    version: 4.0.0-beta.2
+    version: 4.0.0-beta.3
     migration_version: 4.0.0-beta.1
     gpl_components: null
     videotoolbox: true
@@ -205,7 +205,7 @@ variants:
     description: "FFmpeg Kit for Flutter with Full GPL and updated bindings. Supports Android, iOS, macOS and Windows platforms."
     summary: "Every library, including the GPL codecs"
     blurb: "every supported library, including the GPL codecs"
-    version: 6.0.0-beta.2
+    version: 6.0.0-beta.3
     migration_version: 6.0.0-beta.1
     gpl_components: "`x264`, `x265`, `xvidcore`, `vid.stab`"
     videotoolbox: true
