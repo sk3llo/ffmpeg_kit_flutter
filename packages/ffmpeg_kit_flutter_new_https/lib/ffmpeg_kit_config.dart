@@ -24,7 +24,6 @@ import 'ffmpeg_session.dart';
 import 'ffmpeg_session_complete_callback.dart';
 import 'ffprobe_session.dart';
 import 'ffprobe_session_complete_callback.dart';
-import 'level.dart';
 import 'log_callback.dart';
 import 'log_redirection_strategy.dart';
 import 'media_information_session.dart';
@@ -42,8 +41,6 @@ class FFmpegKitConfig {
 
   static LogRedirectionStrategy _globalLogRedirectionStrategy =
       LogRedirectionStrategy.printLogsWhenNoCallbacksDefined;
-
-  static int _activeLogLevel = Level.avLogTrace;
 
   /// Initializes the library asynchronously.
   static Future<void> init() async {
@@ -391,13 +388,13 @@ class FFmpegKitConfig {
           FFmpegKitFactory.getGlobalMediaInformationSessionCompleteCallback();
 
   /// Returns the current log level.
-  static int getLogLevel() => _activeLogLevel;
+  static int getLogLevel() => FFmpegKitFactory.getLogLevel();
 
   /// Sets the log level.
   static Future<void> setLogLevel(int logLevel) async {
-    _activeLogLevel = logLevel;
     try {
       await init();
+      FFmpegKitFactory.setLogLevel(logLevel);
       return await _platform.ffmpegKitConfigSetLogLevel(logLevel);
     } on PlatformException catch (e, stack) {
       print("Plugin setLogLevel error: ${e.message}");
