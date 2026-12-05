@@ -3,11 +3,11 @@
 
 import PackageDescription
 
-// FFmpeg 9.1-beta.1 converter-gpl prebuilt binaries.
+// FFmpeg 9.1 converter-gpl prebuilt binaries.
 // Each zip contains one combined XCFramework with ios-arm64 (arm64e dropped, #164),
 // ios-arm64_x86_64-simulator and macos-arm64_x86_64 slices, each with its dSYM.
 // URLs and checksums are regenerated on every native FFmpeg release.
-let ffmpegTag = "9.1-beta.1-converter-gpl"
+let ffmpegTag = "9.1-converter-gpl"
 let ffmpegBase = "https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/\(ffmpegTag)"
 let ffmpegLibs: [(name: String, checksum: String)] = [
     ("ffmpegkit", "9c8722cf72fdf40d657698c12981ef112eb59dd0a2912813569bd6f59d989dd1"),

@@ -71,9 +71,9 @@ set(FFMPEGKIT_PREBUILT_DIR "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-kit")
 # its packages, in an existing build folder, which would then keep the old
 # release's libraries until `flutter clean`.
 set(FFMPEGKIT_PACKAGE "full")
-set(FFMPEGKIT_VERSION "9.1-beta.1")
+set(FFMPEGKIT_VERSION "9.1")
 # The SHA-256 of that release's tarball. A download with another one is refused.
-set(FFMPEGKIT_SHA256 "51b9bea7e224dcbdea476566a018009113693e1562a987d16498ce62a9d337dc")
+set(FFMPEGKIT_SHA256 "ef574073acae88d454f4465fc22eb6a156a90234aa81dea30d2ce3faff612b61")
 set(FFMPEGKIT_LOCAL_DIR "" CACHE PATH "Path to a locally-built bundle (a dir containing lib/) to use instead of downloading")
 
 if(NOT FFMPEGKIT_LOCAL_DIR AND DEFINED ENV{FFMPEGKIT_LOCAL_DIR})

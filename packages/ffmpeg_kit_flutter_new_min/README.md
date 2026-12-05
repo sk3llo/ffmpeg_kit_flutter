@@ -24,7 +24,7 @@ Requires Flutter 3.41 or later.
 
 ```yaml
 dependencies:
-  ffmpeg_kit_flutter_new_min: ^5.0.0-beta.3
+  ffmpeg_kit_flutter_new_min: ^5.0.0
 ```
 
 ```dart
@@ -170,7 +170,7 @@ The table lists the system and external libraries enabled in each package's Andr
 
 With Swift Package Manager, Xcode downloads the XCFrameworks and checks them against the checksums pinned in the package.
 
-With CocoaPods, `pod install` downloads the prebuilt frameworks as a zip from the [`9.1-beta.1-min` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1-beta.1-min) the first time it installs the plugin, and checks it against the SHA-256 pinned in the package. A zip with another SHA-256 is refused and nothing is installed. Frameworks that are already installed are not downloaded or checked again.
+With CocoaPods, `pod install` downloads the prebuilt frameworks as a zip from the [`9.1-min` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1-min) the first time it installs the plugin, and checks it against the SHA-256 pinned in the package. A zip with another SHA-256 is refused and nothing is installed. Frameworks that are already installed are not downloaded or checked again.
 
 If your network cannot reach GitHub, mirror the zip and set `FFMPEG_KIT_IOS_URL` (or `FFMPEG_KIT_MACOS_URL`) to the mirror's address. The SHA-256 check applies to a mirror too. To install a different zip, set `FFMPEG_KIT_IOS_SHA256` (or `FFMPEG_KIT_MACOS_SHA256`) to its SHA-256 as well.
 
