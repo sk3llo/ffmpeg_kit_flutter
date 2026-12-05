@@ -24,7 +24,7 @@ Requires Flutter 3.41 or later.
 
 ```yaml
 dependencies:
-  ffmpeg_kit_flutter_new: ^6.0.0-beta.3
+  ffmpeg_kit_flutter_new: ^6.0.0
 ```
 
 ```dart
@@ -99,7 +99,7 @@ The plugin is published as nine packages that share the same Dart API and differ
 
 ## Enabled libraries
 
-The table lists the system and external libraries enabled in each package's Android, iOS and macOS builds. The Windows and Linux bundles are built against MSYS2 and system packages respectively; the Windows bundle lists every DLL it contains in `LICENSES/NOTICE.txt`.
+The table lists the system and external libraries enabled in each package's Android, iOS and macOS builds. The Windows bundle is built against MSYS2 and the Linux bundle on Ubuntu 22.04; each lists the libraries it contains in `LICENSES/NOTICE.txt`.
 
 <table>
 <thead>
@@ -164,13 +164,13 @@ The table lists the system and external libraries enabled in each package's Andr
 | iOS | 15.0 | `arm64` (device); `arm64`, `x86_64` (simulator), shipped as `.xcframework` |
 | macOS | 11.0 | `arm64`, `x86_64` |
 | Windows | 10 | `x86_64` |
-| Linux | - | `x86_64` |
+| Linux | glibc 2.35 (Ubuntu 22.04) | `x86_64` |
 
 ### iOS and macOS
 
 With Swift Package Manager, Xcode downloads the XCFrameworks and checks them against the checksums pinned in the package.
 
-With CocoaPods, `pod install` downloads the prebuilt frameworks as a zip from the [`9.1-beta.1-full-gpl` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1-beta.1-full-gpl) the first time it installs the plugin, and checks it against the SHA-256 pinned in the package. A zip with another SHA-256 is refused and nothing is installed. Frameworks that are already installed are not downloaded or checked again.
+With CocoaPods, `pod install` downloads the prebuilt frameworks as a zip from the [`9.1-full-gpl` release](https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1-full-gpl) the first time it installs the plugin, and checks it against the SHA-256 pinned in the package. A zip with another SHA-256 is refused and nothing is installed. Frameworks that are already installed are not downloaded or checked again.
 
 If your network cannot reach GitHub, mirror the zip and set `FFMPEG_KIT_IOS_URL` (or `FFMPEG_KIT_MACOS_URL`) to the mirror's address. The SHA-256 check applies to a mirror too. To install a different zip, set `FFMPEG_KIT_IOS_SHA256` (or `FFMPEG_KIT_MACOS_SHA256`) to its SHA-256 as well.
 
@@ -190,6 +190,8 @@ Prebuilt FFmpeg 9.1 libraries are downloaded at build time in the same way as on
 sudo apt-get install libjson-glib-dev   # Debian, Ubuntu
 sudo dnf install json-glib-devel        # Fedora
 ```
+
+The bundle carries the codec libraries FFmpeg uses, such as libvpx and x265, so your app needs nothing installed for FFmpeg beyond what every GTK 3 desktop has: the C runtime, GnuTLS, libxml2, zlib and GTK's font libraries. It needs glibc 2.35 or later, and is tested on Ubuntu 22.04 and 24.04.
 
 ## Usage
 
@@ -303,7 +305,7 @@ FFmpegKitConfig.setFontDirectoryList(["/system/fonts", "/System/Library/Fonts", 
 
 The plugin is licensed under LGPL 3.0. This package also includes GPL 3.0 components (`x264`, `x265`, `xvidcore`, `vid.stab`), so an application that uses it is distributed under GPL 3.0.
 
-FFmpeg and the bundled third-party libraries keep their own licenses. On Windows, the prebuilt bundle includes a `LICENSES/` directory with the FFmpeg and FFmpegKit license texts, and a `NOTICE.txt` that lists every bundled DLL with its license, version and a link to its exact source. The plugin installs it into `licenses/ffmpeg_kit_flutter_new/` next to your executable; ship that directory with your application. The other platforms' downloads carry the same kind of `LICENSES/` directory, whose `NOTICE.txt` lists FFmpeg, FFmpegKit and each library compiled into the binaries: at the root of the Android AAR and of the iOS and macOS zips on the GitHub release, and in `ffmpeg-kit/LICENSES/` in the Linux bundle. The plugin doesn't copy those into your app.
+FFmpeg and the bundled third-party libraries keep their own licenses. On Windows, the prebuilt bundle includes a `LICENSES/` directory with the FFmpeg and FFmpegKit license texts, and a `NOTICE.txt` that lists every bundled DLL with its license, version and a link to its exact source. The plugin installs it into `licenses/ffmpeg_kit_flutter_new/` next to your executable; ship that directory with your application. The other platforms' downloads carry the same kind of `LICENSES/` directory, whose `NOTICE.txt` lists FFmpeg, FFmpegKit and each library compiled into the binaries: at the root of the Android AAR and of the iOS and macOS zips on the GitHub release, and in `ffmpeg-kit/LICENSES/` in the Linux bundle, where `bundled/` also holds the copyright file of each library the bundle carries from Ubuntu. The plugin doesn't copy those into your app.
 
 ## Support
 

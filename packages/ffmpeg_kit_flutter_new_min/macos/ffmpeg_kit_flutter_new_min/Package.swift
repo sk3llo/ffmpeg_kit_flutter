@@ -3,11 +3,11 @@
 
 import PackageDescription
 
-// FFmpeg 9.1-beta.1 min prebuilt binaries.
+// FFmpeg 9.1 min prebuilt binaries.
 // Each zip contains one combined XCFramework with ios-arm64 (arm64e dropped, #164),
 // ios-arm64_x86_64-simulator and macos-arm64_x86_64 slices, each with its dSYM.
 // URLs and checksums are regenerated on every native FFmpeg release.
-let ffmpegTag = "9.1-beta.1-min"
+let ffmpegTag = "9.1-min"
 let ffmpegBase = "https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/\(ffmpegTag)"
 let ffmpegLibs: [(name: String, checksum: String)] = [
     ("ffmpegkit", "bb6ed724fb60dd65120944d8dd8e5f53d50c08c5c72e910e1a705552707a91fa"),

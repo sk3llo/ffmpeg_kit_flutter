@@ -1,3 +1,10 @@
+## 5.0.0
+
+* **FFmpeg 9.1, stable.** The FFmpeg 9.1 of the betas, now a stable release. Android uses `com.antonkarpenko:ffmpeg-kit-min:3.0.0`; iOS, macOS, Linux and Windows use the `9.1-min` release. Coming from FFmpeg 8.1? Read [Migrating from 8.1](README.md#migrating-from-81): HTTPS certificates are now checked, and some `ffmpeg` options are gone.
+* **Linux: runs on Ubuntu 24.04** ([#190](https://github.com/sk3llo/ffmpeg_kit_flutter/issues/190)). The bundle used Ubuntu 22.04's codec libraries at their exact versions, so FFmpeg couldn't load where those don't exist, Ubuntu 24.04 included. Now the bundle carries them, and needs only glibc 2.35 or later and what every GTK 3 desktop has. Each library's copyright file is in the bundle's `ffmpeg-kit/LICENSES/bundled/`.
+* **Linux and Windows: a session the app holds can still be used after 10 newer ones start** ([#188](https://github.com/sk3llo/ffmpeg_kit_flutter/issues/188)). As on Android, iOS and macOS since the betas, it can be started, queried and completed, and keeps its log lines, statistics and media information. Starting many sessions at once therefore runs every one of them.
+* **The 8.1 line has ended.** Versions on FFmpeg 8.1 get no more releases. They have CVE-2026-135709, an out-of-bounds write in FFmpeg's Ogg muxer that FFmpeg 9.1 doesn't have.
+
 ## 5.0.0-beta.3
 
 * **Completion callbacks are no longer lost when more than 10 sessions run at once** ([#188](https://github.com/sk3llo/ffmpeg_kit_flutter/issues/188)). FFmpegKit keeps only the 10 newest sessions, and a session that dropped out of that history before it finished never called its completion callback. On Android, iOS, macOS and Windows each lost callback also raised an uncaught `getSession failed.` error. Now every session started asynchronously gets its completion callback once, with the session object the call returned and its start time filled in. After that the session's callbacks are released, so `getCompleteCallback()`, `getLogCallback()` and `getStatisticsCallback()` return null.
