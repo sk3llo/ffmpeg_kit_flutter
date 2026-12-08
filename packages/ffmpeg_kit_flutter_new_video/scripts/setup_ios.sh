@@ -34,7 +34,7 @@ set -euo pipefail
 
 VERSION="9.1"
 VARIANT="video"
-ZIP_SHA256="cb5dfc55ffc7bb223c03339f68e58b2c978fffdfd8b9e80352f1b9808aa1ba6e"
+ZIP_SHA256="31a682f788b5b7323397c1a2d8da01efccf12de855a77a6d8104b0b574cf6df5"
 DEFAULT_URL="https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/${VERSION}-${VARIANT}/ffmpeg-kit-ios-${VARIANT}-${VERSION}.zip"
 IOS_URL="${FFMPEG_KIT_IOS_URL:-$DEFAULT_URL}"
 # Lower-cased, without the "sha256:" prefix GitHub prints in front of a digest.

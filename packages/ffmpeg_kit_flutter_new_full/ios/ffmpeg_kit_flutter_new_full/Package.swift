@@ -13,9 +13,9 @@ let ffmpegLibs: [(name: String, checksum: String)] = [
     ("ffmpegkit", "92cd2e6d44487bfd6eaf02a9ff076975e67970e1377968f5ac247b36482c8ffb"),
     ("libavcodec", "92aa5e9ff62e376642b740b02f593e673594d3ae461cf0d9222a8f7729d7b424"),
     ("libavdevice", "7ecc92dc8f5a09da1838db3b043a418bda09cdb287b29e9824a1c772aeff85cd"),
-    ("libavfilter", "3f053750859a48d88e11350557efdff9d73a06a6b2ec50115a2adabda67274da"),
-    ("libavformat", "84faa92ebd9e156bfa02f38a318f43db73fc01ccec70586e661d3923edb9994a"),
-    ("libavutil", "f59242c197cb0b98a21541b6beced3a49d4683dc33f237b40ec36fab9585401e"),
+    ("libavfilter", "7e970ef3ff4150b1542542d38d4a9fcdacc8ad49c8621077c33ae520bd4e7da1"),
+    ("libavformat", "70dd40f9c5bae1047893e0ebeb92b9db8c546b84818ad91cdca6f3d3a95a0c68"),
+    ("libavutil", "3d1098bd9b62c4977c17f3c15ae66fe52e61f94c1f758519ab950b539567e589"),
     ("libswresample", "6672bc3213e99c9fc399439a1c82c110339b63ddb4bd864dd77e1becd48713eb"),
     ("libswscale", "43512f2fe3094e768b57719b5a2e4863840277b0ecdbd5bff0f633fc273f9ead"),
 ]
