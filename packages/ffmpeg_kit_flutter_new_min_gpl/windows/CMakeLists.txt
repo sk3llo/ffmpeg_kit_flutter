@@ -85,7 +85,7 @@ set(FFMPEGKIT_PREBUILT_DIR "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-kit")
 message(STATUS "FFmpegKit prebuilt dir: ${FFMPEGKIT_PREBUILT_DIR} (arch: ${FFMPEGKIT_ARCH})")
 
 # FFmpegKit package variant to consume: the one this package is named after.
-# windows/src/Packages.cpp derives the name FFmpegKitConfig.getPackageName()
+# ffmpeg-kit's windows/src/Packages.cpp derives the name FFmpegKitConfig.getPackageName()
 # reports from the libraries in the bundle. To use a bundle built with
 # `FFMPEGKIT_VARIANT=<variant> ./windows.sh` in ffmpeg-kit, set FFMPEGKIT_LOCAL_DIR.
 #
