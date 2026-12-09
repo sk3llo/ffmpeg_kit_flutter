@@ -85,7 +85,7 @@ set(FFMPEGKIT_PREBUILT_DIR "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-kit")
 message(STATUS "FFmpegKit prebuilt dir: ${FFMPEGKIT_PREBUILT_DIR} (arch: ${FFMPEGKIT_ARCH})")
 
 # FFmpegKit package variant to consume: the one this package is named after.
-# windows/src/Packages.cpp derives the name FFmpegKitConfig.getPackageName()
+# ffmpeg-kit's windows/src/Packages.cpp derives the name FFmpegKitConfig.getPackageName()
 # reports from the libraries in the bundle. To use a bundle built with
 # `FFMPEGKIT_VARIANT=<variant> ./windows.sh` in ffmpeg-kit, set FFMPEGKIT_LOCAL_DIR.
 #
@@ -94,10 +94,10 @@ message(STATUS "FFmpegKit prebuilt dir: ${FFMPEGKIT_PREBUILT_DIR} (arch: ${FFMPE
 # its packages, in an existing build folder, which would then keep the old
 # release's libraries until `flutter clean`.
 set(FFMPEGKIT_PACKAGE "video")
-set(FFMPEGKIT_VERSION "9.1-beta.1")
+set(FFMPEGKIT_VERSION "9.1")
 # The SHA-256 of that release's x86_64 zip, the only Windows architecture it has. A download with
 # another one is refused.
-set(FFMPEGKIT_SHA256 "5d33d72bbed50603c37cc86c569b9b03b15bbef36f1f583c3e674d4f71357ad7")
+set(FFMPEGKIT_SHA256 "fce381641c7ca1d1b22c5f17053421d33030d833efae6b9f5f80e34ee9e1be37")
 set(FFMPEGKIT_LOCAL_DIR "" CACHE PATH "Path to a locally-built bundle (dir containing bin/ [+ include/]) to use instead of downloading")
 
 # Allow pointing at a local bundle via the environment too, so it can be set
