@@ -145,14 +145,39 @@ void setVariantValue(String variant, String key, String from, String to) {
 }
 
 /// The SHA-256 that GitHub recorded for each asset of the release [tag], by asset name.
+/// A draft release has no tag yet, so `releases/tags/<tag>` doesn't find it; it is looked up in
+/// the release list, which includes drafts for a token that can push to the repository.
 Future<Map<String, String>> releaseDigests(String tag) async {
+  var (status, body) = await githubGet('releases/tags/$tag');
+  Map? release = status == 200 ? jsonDecode(body) as Map : null;
+  if (status == 404) {
+    (status, body) = await githubGet('releases?per_page=100');
+    if (status == 200) {
+      release = (jsonDecode(body) as List)
+          .cast<Map>()
+          .where((r) => r['tag_name'] == tag)
+          .firstOrNull;
+      if (release == null) status = 404;
+    }
+  }
+  if (release == null) {
+    problems.add('GitHub release $tag: HTTP $status');
+    return {};
+  }
+  return {
+    for (final asset in (release['assets'] as List).cast<Map>())
+      if (asset['digest'] case final String digest
+          when digest.startsWith('sha256:'))
+        asset['name'] as String: digest.substring('sha256:'.length),
+  };
+}
+
+/// GET /repos/sk3llo/ffmpeg_kit_flutter/[path], with GITHUB_TOKEN or GH_TOKEN if set.
+Future<(int, String)> githubGet(String path) async {
   final client = HttpClient();
   try {
     final request = await client.getUrl(
-      Uri.https(
-        'api.github.com',
-        '/repos/sk3llo/ffmpeg_kit_flutter/releases/tags/$tag',
-      ),
+      Uri.parse('https://api.github.com/repos/sk3llo/ffmpeg_kit_flutter/$path'),
     );
     request.headers.set('Accept', 'application/vnd.github+json');
     final token =
@@ -162,18 +187,7 @@ Future<Map<String, String>> releaseDigests(String tag) async {
       request.headers.set('Authorization', 'Bearer $token');
     }
     final response = await request.close();
-    final body = await response.transform(utf8.decoder).join();
-    if (response.statusCode != 200) {
-      problems.add('GitHub release $tag: HTTP ${response.statusCode}');
-      return {};
-    }
-    return {
-      for (final asset
-          in ((jsonDecode(body) as Map)['assets'] as List).cast<Map>())
-        if (asset['digest'] case final String digest
-            when digest.startsWith('sha256:'))
-          asset['name'] as String: digest.substring('sha256:'.length),
-    };
+    return (response.statusCode, await response.transform(utf8.decoder).join());
   } finally {
     client.close();
   }

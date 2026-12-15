@@ -112,6 +112,7 @@ struct _FFmpegKitFlutterPlugin {
   FnStrVoid     get_last_completed_session_json;
   FnStrVoid     get_sessions_json;
   FnVoid        clear_sessions;
+  FnVoidLong    release_session;
   FnStrInt      get_sessions_by_state_json;
   FnStrVoid     get_ffmpeg_sessions_json;
   FnStrVoid     get_ffprobe_sessions_json;
@@ -652,6 +653,8 @@ static void method_call_cb(FlMethodChannel* /*channel*/, FlMethodCall* call,
     NEED(get_sessions_json); OK(take_json(self, self->get_sessions_json()));
   } else if (g_strcmp0(method, "clearSessions") == 0) {
     NEED(clear_sessions); self->clear_sessions(); OK(fl_value_new_null());
+  } else if (g_strcmp0(method, "releaseSession") == 0 && self->release_session != NULL) {
+    SESSION_ID(id); self->release_session(id); OK(fl_value_new_null());
   } else if (g_strcmp0(method, "getSessionsByState") == 0) {
     NEED(get_sessions_by_state_json);
     int64_t state = 0; arg_int(args, "state", &state);
@@ -780,6 +783,7 @@ static gboolean load_native_library(FFmpegKitFlutterPlugin* self) {
   SYM(get_last_completed_session_json, FnStrVoid, "ffmpegkit_get_last_completed_session_json");
   SYM(get_sessions_json,         FnStrVoid,     "ffmpegkit_get_sessions_json");
   SYM(clear_sessions,            FnVoid,        "ffmpegkit_clear_sessions");
+  SYM(release_session,           FnVoidLong,    "ffmpegkit_release_session");
   SYM(get_sessions_by_state_json, FnStrInt,     "ffmpegkit_get_sessions_by_state_json");
   SYM(get_ffmpeg_sessions_json,  FnStrVoid,     "ffmpegkit_get_ffmpeg_sessions_json");
   SYM(get_ffprobe_sessions_json, FnStrVoid,     "ffmpegkit_get_ffprobe_sessions_json");
