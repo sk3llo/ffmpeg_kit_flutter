@@ -41,6 +41,9 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
+      - name: use Google's mirror of Maven Central
+        shell: bash
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.init.gradle ~/.gradle/init.d/
       # The example's Gradle (8.10.2) is too old for current Flutter; see ci.yml.
       - uses: subosito/flutter-action@v2
         with:

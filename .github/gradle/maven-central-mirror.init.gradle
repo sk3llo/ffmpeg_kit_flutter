@@ -1,0 +1,43 @@
+// Parallel Android jobs share GitHub's addresses, and Maven Central answers some of their downloads
+// with 429 Too Many Requests. This puts Google's mirror of Maven Central first in every build's
+// repositories, Flutter's own Gradle plugin build included; anything the mirror lacks, such as
+// Google's Android artifacts and Gradle plugin markers, still comes from the build's own
+// repositories.
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def preferMirror = { RepositoryHandler repositories ->
+    def mirror = repositories.maven {
+        name = 'MavenCentralMirror'
+        url = mirrorUrl
+    }
+    repositories.remove(mirror)
+    repositories.addFirst(mirror)
+}
+
+// A settings file's plugins {} block is resolved while the settings are evaluated, so the mirror
+// has to be in place before that.
+beforeSettings { settings ->
+    preferMirror(settings.pluginManagement.repositories)
+}
+
+settingsEvaluated { settings ->
+    def plugins = settings.pluginManagement.repositories
+    // A build that declares no plugin repositories gets the plugin portal from Gradle, but only while
+    // the list is empty; the mirror alone would replace it.
+    if (plugins.size() == 1) {
+        plugins.gradlePluginPortal()
+    }
+    def dependencies = settings.dependencyResolutionManagement.repositories
+    if (!dependencies.isEmpty()) {
+        preferMirror(dependencies)
+    }
+}
+
+allprojects { project ->
+    preferMirror(project.buildscript.repositories)
+    project.afterEvaluate {
+        if (!project.repositories.isEmpty()) {
+            preferMirror(project.repositories)
+        }
+    }
+}
