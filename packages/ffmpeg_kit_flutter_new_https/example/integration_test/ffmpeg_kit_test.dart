@@ -146,9 +146,21 @@ void main() {
     await completed.future.timeout(const Duration(seconds: 60));
     final kept = await session.getAllLogs();
     final keptStatistics = await session.getAllStatistics();
-    await _until(() => logs.length >= kept.length);
+    final atCompletion = logs.length;
+    final waited = Stopwatch()..start();
+    final arrived = await _until(() => logs.length >= kept.length);
+    if (arrived && atCompletion < kept.length) {
+      debugPrint('${kept.length - atCompletion} of ${kept.length} log lines '
+          'reached the callback after completion; waited '
+          '${waited.elapsedMilliseconds} ms');
+    }
 
     expect(kept, isNotEmpty);
+    final missing = kept.skip(logs.length).map((log) => log.getMessage());
+    expect(arrived, isTrue,
+        reason: 'the callback got ${logs.length} of the ${kept.length} lines '
+            'the session kept, and none more in '
+            '${waited.elapsedMilliseconds} ms; missing: ${missing.toList()}');
     expect(kept.map((log) => log.getMessage()), logs);
     expect(keptStatistics, isNotEmpty);
     expect(keptStatistics, hasLength(statistics));
@@ -180,8 +192,10 @@ Future<void> _pushOutOfHistory() async {
   }
 }
 
-Future<void> _until(bool Function() done) async {
+/// Whether [done] held within 5 s.
+Future<bool> _until(bool Function() done) async {
   for (var i = 0; i < 50 && !done(); i++) {
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
+  return done();
 }
