@@ -1,10 +1,10 @@
 name: rerun after a runner shortage
 
-# The nightly ci and checks runs start 37 macOS jobs between them. When GitHub has no macOS arm64
-# runner free, a job is cancelled with "The job was not acquired by Runner of type hosted even after
-# multiple attempts", and the whole run fails without a test having run. This reruns such a run's
-# failed jobs once, but only when every failed or cancelled job ended that way: any other failure is
-# left for a person to look at.
+# The nightly ci and checks runs start 37 macOS jobs between them on Sundays and 9 on other nights.
+# When GitHub has no macOS arm64 runner free, a job is cancelled with "The job was not acquired by
+# Runner of type hosted even after multiple attempts", and the whole run fails without a test having
+# run. This reruns such a run's failed jobs once, but only when every failed or cancelled job ended
+# that way: any other failure is left for a person to look at.
 on:
   workflow_run:
     workflows: [ci, checks]
