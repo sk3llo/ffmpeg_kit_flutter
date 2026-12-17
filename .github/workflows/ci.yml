@@ -143,8 +143,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          # Without a cache, parallel Android jobs get 429 Too Many Requests from Maven Central.
           cache: gradle
+      - name: use Google's mirror of Maven Central
+        if: contains(matrix.target, 'android')
+        shell: bash
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.init.gradle ~/.gradle/init.d/
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -185,8 +188,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          # Without a cache, parallel Android jobs get 429 Too Many Requests from Maven Central.
           cache: gradle
+      - name: use Google's mirror of Maven Central
+        if: matrix.platform == 'android'
+        shell: bash
+        run: mkdir -p ~/.gradle/init.d && cp plugin/.github/gradle/maven-central-mirror.init.gradle ~/.gradle/init.d/
       # libjson-glib-dev: the plugin's linux/CMakeLists.txt needs json-glib-1.0, as the README says.
       - name: Linux build dependencies
         if: matrix.platform == 'linux'
