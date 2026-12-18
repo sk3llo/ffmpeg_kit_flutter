@@ -70,5 +70,5 @@
   <ellipse class="b" cx="810" cy="36" rx="5.5" ry="8" fill="#ffb300"/>
 </g>
 <text x="420" y="116" text-anchor="middle" fill="#ffffff" font-size="40" font-weight="600">FFmpegKit for Flutter</text>
-<text x="420" y="150" text-anchor="middle" fill="#b9dca0" font-size="17">Happy holidays from the FFmpegKit for Flutter maintainers</text>
+<text x="420" y="150" text-anchor="middle" fill="#b9dca0" font-size="17">Happy holidays!</text>
 </svg>
