@@ -74,7 +74,11 @@ const rules = {
 /// Edits that turn full-gpl's README into the repository's: template filled with full-gpl's
 /// values -> replacement. An edit that no longer matches stops the generator.
 const rootReadmeEdits = {
-  '# FFmpegKit for Flutter: {title}\n': '# FFmpegKit for Flutter\n',
+  '# FFmpegKit for Flutter: {title}\n':
+      '<h1><img src=".github/assets/holiday-banner.svg" alt="FFmpegKit for Flutter"></h1>\n',
+  '&label=discord)](https://discord.gg/8NVwykjA)\n':
+      '&label=discord)](https://discord.gg/8NVwykjA)\n'
+      '![Happy holidays](https://img.shields.io/badge/%E2%9D%84%EF%B8%8F-happy%20holidays-c62828)\n',
   'license-{license_badge}-blue)](LICENSE)':
       'license-LGPL--3.0%20%2F%20GPL--3.0-blue)](packages/{package}/LICENSE)',
   '`{package}` is the **{title}** variant: {blurb}. See [Choosing a package](#choosing-a-package) for the alternatives.':

@@ -1,9 +1,10 @@
-# FFmpegKit for Flutter
+<h1><img src=".github/assets/holiday-banner.svg" alt="FFmpegKit for Flutter"></h1>
 
 [![pub package](https://img.shields.io/pub/v/ffmpeg_kit_flutter_new?logo=dart)](https://pub.dev/packages/ffmpeg_kit_flutter_new)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-9.1-green)](https://ffmpeg.org/download.html)
 [![License](https://img.shields.io/badge/license-LGPL--3.0%20%2F%20GPL--3.0-blue)](packages/ffmpeg_kit_flutter_new/LICENSE)
 [![Discord](https://img.shields.io/discord/1387108888452665427?logo=discord&logoColor=white&label=discord)](https://discord.gg/8NVwykjA)
+![Happy holidays](https://img.shields.io/badge/%E2%9D%84%EF%B8%8F-happy%20holidays-c62828)
 
 Run FFmpeg and FFprobe commands from Dart on Android, iOS, macOS, Windows and Linux.
 
