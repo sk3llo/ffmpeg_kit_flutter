@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:ffmpeg_kit_flutter_new_video/ffmpeg_kit_config.dart';
 import 'package:ffmpeg_kit_flutter_new_video/ffmpeg_session.dart';
 import 'package:ffmpeg_kit_flutter_new_video/ffprobe_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_video/level.dart';
 import 'package:ffmpeg_kit_flutter_new_video/media_information_session.dart';
 import 'package:ffmpeg_kit_flutter_new_video/return_code.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,8 +146,37 @@ void main() {
     final listed = (await FFmpegKitConfig.getSessions()).firstWhere(
         (listed) => listed.getSessionId() == session.getSessionId());
     expect(listed.getArguments(), arguments);
-    // The 9.1 Linux and Windows libraries send only the command.
-  }, skip: Platform.isLinux || Platform.isWindows);
+  });
+
+  testWidgets('a debug log level delivers lines above info', (tester) async {
+    await FFmpegKitConfig.setLogLevel(Level.avLogDebug);
+    try {
+      final session = await FFmpegKit.execute(
+          '-f lavfi -i sine=duration=0.1 -f null -');
+      final levels = [
+        for (final log in await session.getAllLogs()) log.getLevel()
+      ];
+      expect(levels.where((level) => level > Level.avLogInfo), isNotEmpty,
+          reason: 'levels: ${levels.toSet()}');
+    } finally {
+      await FFmpegKitConfig.setLogLevel(Level.avLogInfo);
+    }
+  });
+
+  testWidgets('the statistics size is right past 2 GiB', (tester) async {
+    // 1920x1080 rgb24 is 6 220 800 bytes a frame; 420 frames are 2 612 736 000.
+    final session = await FFmpegKit.execute(
+        '-hide_banner -y -f lavfi -i color=c=black:s=1920x1080:r=30 '
+        '-frames:v 420 -pix_fmt rgb24 -c:v rawvideo -f rawvideo '
+        '${Platform.isWindows ? 'NUL' : '/dev/null'}');
+    expect(ReturnCode.isSuccess(await session.getReturnCode()), isTrue);
+    final sizes = [
+      for (final statistics in await session.getAllStatistics())
+        statistics.getSize()
+    ];
+    expect(sizes, isNotEmpty);
+    expect(sizes.last, 2612736000, reason: 'sizes: $sizes');
+  });
 
   testWidgets('a session that runs after leaving the history keeps its logs',
       (tester) async {
