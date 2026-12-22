@@ -129,6 +129,25 @@ void main() {
     expect(ReturnCode.isSuccess(await first.getReturnCode()), isTrue);
   });
 
+  testWidgets('a session read back keeps an argument with a space whole',
+      (tester) async {
+    const arguments = [
+      '-hide_banner', '-f', 'lavfi', '-i', 'sine=duration=0.1',
+      '-metadata', 'title=two words', '-metadata', 'comment=say "hi"',
+      '-f', 'null', '-',
+    ];
+    final session = await FFmpegKit.executeWithArguments(arguments);
+    expect(ReturnCode.isSuccess(await session.getReturnCode()), isTrue);
+
+    final readBack =
+        await FFmpegKitConfig.getSession(session.getSessionId()!);
+    expect(readBack?.getArguments(), arguments);
+    final listed = (await FFmpegKitConfig.getSessions()).firstWhere(
+        (listed) => listed.getSessionId() == session.getSessionId());
+    expect(listed.getArguments(), arguments);
+    // The 9.1 Linux and Windows libraries send only the command.
+  }, skip: Platform.isLinux || Platform.isWindows);
+
   testWidgets('a session that runs after leaving the history keeps its logs',
       (tester) async {
     final logs = <String>[];
