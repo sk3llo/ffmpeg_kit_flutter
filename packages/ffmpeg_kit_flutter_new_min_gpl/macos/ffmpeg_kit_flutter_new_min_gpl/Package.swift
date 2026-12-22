@@ -3,21 +3,21 @@
 
 import PackageDescription
 
-// FFmpeg 9.1 min-gpl prebuilt binaries.
+// FFmpeg 9.1.1 min-gpl prebuilt binaries.
 // Each zip contains one combined XCFramework with ios-arm64 (arm64e dropped, #164),
 // ios-arm64_x86_64-simulator and macos-arm64_x86_64 slices, each with its dSYM.
 // URLs and checksums are regenerated on every native FFmpeg release.
-let ffmpegTag = "9.1-min-gpl"
+let ffmpegTag = "9.1.1-min-gpl"
 let ffmpegBase = "https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/\(ffmpegTag)"
 let ffmpegLibs: [(name: String, checksum: String)] = [
-    ("ffmpegkit", "6407fee3e1386a06e504406184f36a48d7e26f5625013c1acdc6b73ab846cd06"),
-    ("libavcodec", "e8980e1a0b47a7c5a04001f331e06b94a54ccc8e945e44f997270fe3440020fc"),
-    ("libavdevice", "99b611a4e017e8e7479c6620b2b552f5f40d3dd173af8a83222a5c22ae428c45"),
-    ("libavfilter", "8b0871af7a91dd780edf394e1c273b7a334730ff330bc6fbed1e4e46a571b691"),
-    ("libavformat", "2e63228c6da1cf458c3d6694f2494939797fc9bac5b2b57fba688406ee5a4f79"),
-    ("libavutil", "ea2f81b7280bd8748f401d364681462bb3718e8fe4941a9b48c1718cbd470017"),
-    ("libswresample", "93c1745f3e559b8e3a27420df3a997dd5c6ac8b442e3cd3f3d34cd476c450ebe"),
-    ("libswscale", "be0f315f16d99231e4d4358429fe804f342acdefad779af167495841f3f4072b"),
+    ("ffmpegkit", "e744d9af5a656353ffe896ea8dd638a9b20bb2f60179280d50794f001c4c639b"),
+    ("libavcodec", "3d2815b426249c99aba8adca2242ae5ba25ad97f7ef4d9359c9a0b01c1412218"),
+    ("libavdevice", "a17cab6509c6d3a38cd4adb66d860863983c03bf60ec244df7bbea9af18c39fc"),
+    ("libavfilter", "bde117a759a8016b5d8ae180d5b2ec573bbab983482beb09e2087b36c9ac2e65"),
+    ("libavformat", "39371ac14000d7e996d6321d3dd6c19296221583309f3d7b2aaf5d21c25d5e8c"),
+    ("libavutil", "6088f901056618cc1e5ed0a823b1cbeafbda0f032cdf4ccb1776bdfd5cd3509c"),
+    ("libswresample", "f997d69564666258030c8eb9b9093cb921a86d388946235b973505a54fde40b4"),
+    ("libswscale", "bc03356eb7ee3e063d43f8b0cb4e7c4a88b4d1afc5b8dcea695a2879c568c495"),
 ]
 
 let package = Package(

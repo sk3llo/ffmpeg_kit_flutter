@@ -94,10 +94,10 @@ message(STATUS "FFmpegKit prebuilt dir: ${FFMPEGKIT_PREBUILT_DIR} (arch: ${FFMPE
 # its packages, in an existing build folder, which would then keep the old
 # release's libraries until `flutter clean`.
 set(FFMPEGKIT_PACKAGE "min-gpl")
-set(FFMPEGKIT_VERSION "9.1")
+set(FFMPEGKIT_VERSION "9.1.1")
 # The SHA-256 of that release's x86_64 zip, the only Windows architecture it has. A download with
 # another one is refused.
-set(FFMPEGKIT_SHA256 "7e165485c42867446e143f10dc3a7d2e7a6e4b3b9762205ea684684ea0019560")
+set(FFMPEGKIT_SHA256 "538501c79d6b383855d74f675538a18c1940f984647b8596c450b4c76254ef21")
 set(FFMPEGKIT_LOCAL_DIR "" CACHE PATH "Path to a locally-built bundle (dir containing bin/ [+ include/]) to use instead of downloading")
 
 # Allow pointing at a local bundle via the environment too, so it can be set

@@ -1,3 +1,13 @@
+## 4.0.1
+
+* **Statistics report the right size past 2 GB** ([#206](https://github.com/sk3llo/ffmpeg_kit_flutter/issues/206)). Once a session's output passed 2 GB, `Statistics.getSize()` turned negative on Windows and wrapped to a small number on Android. Both now report the size in full.
+* **A log level above info delivers its lines on iOS, macOS, Linux and Windows** ([#207](https://github.com/sk3llo/ffmpeg_kit_flutter/issues/207)). After `FFmpegKitConfig.setLogLevel(Level.avLogDebug)` or `avLogVerbose`, a session still delivered only the lines of the info level and below. Android was not affected.
+* **A session read back keeps arguments that contain spaces or quotes** ([#204](https://github.com/sk3llo/ffmpeg_kit_flutter/issues/204)). `getArguments()` on a session from `FFmpegKitConfig.getSession()`, `getSessions()` and the other lookups returned `title=two words` as two arguments. The native side now sends the argument list itself.
+* **Android: the libraries are fully aligned for 16 KB page devices.** Every arm64-v8a and x86_64 library of FFmpegKit and FFmpeg now also ends its read-only-after-load (RELRO) segment on a 16 KB boundary; the load segments already were.
+* **iOS: no disk space reason in the privacy manifests.** The video, full and full-gpl frameworks no longer call the file system information functions Apple lists under disk space, so their `PrivacyInfo.xcprivacy` declares file timestamps only.
+* **Windows: the bundled third-party libraries are MSYS2's current ones**, x265 4.4 among them. The bundle's `LICENSES/NOTICE.txt` lists each with its version and source.
+* FFmpeg is still n9.1. Android uses `com.antonkarpenko:ffmpeg-kit-https:3.0.1`; iOS, macOS, Linux and Windows use the `9.1.1-https` release.
+
 ## 4.0.0
 
 * **FFmpeg 9.1, stable.** The FFmpeg 9.1 of the betas, now a stable release. Android uses `com.antonkarpenko:ffmpeg-kit-https:3.0.0`; iOS, macOS, Linux and Windows use the `9.1-https` release. Coming from FFmpeg 8.1? Read [Migrating from 8.1](README.md#migrating-from-81): HTTPS certificates are now checked, and some `ffmpeg` options are gone.

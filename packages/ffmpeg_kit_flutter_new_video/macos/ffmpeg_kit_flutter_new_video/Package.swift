@@ -3,21 +3,21 @@
 
 import PackageDescription
 
-// FFmpeg 9.1 video prebuilt binaries.
+// FFmpeg 9.1.1 video prebuilt binaries.
 // Each zip contains one combined XCFramework with ios-arm64 (arm64e dropped, #164),
 // ios-arm64_x86_64-simulator and macos-arm64_x86_64 slices, each with its dSYM.
 // URLs and checksums are regenerated on every native FFmpeg release.
-let ffmpegTag = "9.1-video"
+let ffmpegTag = "9.1.1-video"
 let ffmpegBase = "https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/\(ffmpegTag)"
 let ffmpegLibs: [(name: String, checksum: String)] = [
-    ("ffmpegkit", "3aa3034d00f9fa572cd07f9302f9b918b3159063f72a195023a5fda7723c0791"),
-    ("libavcodec", "9780a56195b1281536719226e6cdab0c86e81457b44ee5ef15201eb764c9d6db"),
-    ("libavdevice", "70fbc4cd3da4f077e775ef4fa9169bb66a6baf10f6cb322b7cb11f9219edbc86"),
-    ("libavfilter", "e7129a4c7fe9a8f21df97eabc1b0d4a5256c408c432b547d4fa74e6f30e86962"),
-    ("libavformat", "262d92bcaa5a49ce2cd857771391241ebebc6d941b5792fd6d31b7877b733916"),
-    ("libavutil", "6ebd01eb7a7c1f6181b3d00e8b75a6ea73807eceec8bfa0f0753964cd29fc92a"),
-    ("libswresample", "69ee0740162399f41c55c8cbcc3d2e28a69155c5dc4be06ea52f0c1f33d6fcd1"),
-    ("libswscale", "87e913a43ab979c80863c47bbcd4bdeff1eeed707a1eeb3f4ac60ed74a1384e1"),
+    ("ffmpegkit", "3eb100bc7a878d373f5bee3b7ad9e40c00eda1211bfc6a866ca16400ab95f847"),
+    ("libavcodec", "93d014a6428dad7b14c5b3c553b96220a3051903e35ed297d13446e898c99fc1"),
+    ("libavdevice", "a9e7950d8b7d46a156a94c35a5fa69601b8ea5d7f129a5dfe5f377f3c9902280"),
+    ("libavfilter", "1f5b7c20959356051a3446ad7bfcc7d0594c2993fd050dfc304ddc70c8aca634"),
+    ("libavformat", "23964db5be8657f6df856123e3eebdfbc47fc42eaee2cd4af83398eca65b7cf4"),
+    ("libavutil", "3e2885f8882b74655564898ac5fdaf0c51a686fa0b415e402d006bbb5dd28c24"),
+    ("libswresample", "621a463cb7e12b91d5aaedc7d63933c96b5eceba2fb355f565dc3287ffe81879"),
+    ("libswscale", "adc86af6a49aa5f7994a19e69d17702d1535af7149902d3c9e8b58c8bccfa097"),
 ]
 
 let package = Package(
