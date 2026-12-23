@@ -8,9 +8,10 @@ on:
   pull_request:
   push:
     branches: [master]
-  # Pull requests and pushes build and run full-gpl and min. Nightly runs cover all nine packages,
-  # but on macOS and iOS only on Sundays: GitHub often has no macOS arm64 runner free for 37 jobs at
-  # once, and cancels the jobs it can't place. A run on request covers all nine everywhere.
+  # Pull requests and pushes build and run full-gpl and min. Pull requests skip the macOS and iOS
+  # jobs: GitHub cancels macOS jobs it has no runner for, which fails the run, so those run on
+  # pushes to master, nightly and on request. Nightly runs cover all nine packages, but on macOS and
+  # iOS only on Sundays (37 jobs). A run on request covers all nine everywhere.
   schedule:
     - cron: "0 3 * * 1-6"
     - cron: "0 3 * * 0"
@@ -72,6 +73,13 @@ jobs:
 
   macos:
     name: macos (${{ matrix.package }})
+    if: github.event_name != 'pull_request'
+    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
+    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
+    # rerun-runner-shortage.yml.
+    concurrency:
+      group: mac-runner-0
+      queue: max
     strategy:
       fail-fast: false
       matrix:
@@ -95,6 +103,13 @@ jobs:
 
   ios:
     name: ios (simulator) (${{ matrix.package }})
+    if: github.event_name != 'pull_request'
+    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
+    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
+    # rerun-runner-shortage.yml.
+    concurrency:
+      group: mac-runner-2
+      queue: max
     strategy:
       fail-fast: false
       matrix:
