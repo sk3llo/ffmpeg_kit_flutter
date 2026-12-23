@@ -75,7 +75,7 @@ jobs:
               cd "$dir" &&
               flutter pub get &&
               flutter analyze lib test &&
-              flutter analyze --no-fatal-infos example &&
+              { [ ! -d example ] || flutter analyze --no-fatal-infos example; } &&
               flutter test &&
               flutter pub publish --dry-run
             ) || failed="$failed $dir"
