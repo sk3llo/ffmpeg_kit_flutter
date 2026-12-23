@@ -86,12 +86,6 @@ jobs:
   scripts:
     name: script tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
-    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
-    # rerun-runner-shortage.yml.
-    concurrency:
-      group: ${{ contains(matrix.os, 'macos') && 'mac-runner-2' || format('ci-scripts-{0}-{1}', github.run_id, strategy.job-index) }}
-      queue: max
     defaults:
       run:
         working-directory: packages/ffmpeg_kit_flutter_new
@@ -99,7 +93,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-15-intel
             tests: test_apple_setup.sh test_desktop_cmake_release.sh test_desktop_cmake_download.sh
           - os: ubuntu-latest
             tests: test_linux_library_loading.sh test_desktop_cmake_release.sh test_desktop_cmake_download.sh
@@ -115,12 +109,12 @@ jobs:
 
   build:
     name: build ${{ matrix.target }} (${{ matrix.package }})
-    runs-on: ${{ matrix.os }}
-    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
-    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
-    # rerun-runner-shortage.yml.
+    runs-on: ${{ contains(matrix.os, 'macos') && matrix.package != 'ffmpeg_kit_flutter_new' && 'macos-15-intel' || matrix.os }}
+    # GitHub cancels macOS jobs that wait too long for a runner, and arm64 runners are the scarce
+    # ones. Only the main package uses them, one job per slot (mac-runner-0..2) across every run in
+    # the repository; the other packages run on Intel. See rerun-runner-shortage.yml.
     concurrency:
-      group: ${{ matrix.target == 'example-ios' && 'mac-runner-0' || contains(matrix.os, 'macos') && 'mac-runner-1' || format('ci-build-{0}-{1}', github.run_id, strategy.job-index) }}
+      group: ${{ matrix.package == 'ffmpeg_kit_flutter_new' && matrix.target == 'example-ios' && 'mac-runner-0' || matrix.package == 'ffmpeg_kit_flutter_new' && matrix.target == 'example-macos' && 'mac-runner-1' || format('ci-build-{0}-{1}', github.run_id, strategy.job-index) }}
       queue: max
     strategy:
       fail-fast: false

@@ -72,17 +72,17 @@ jobs:
 
   macos:
     name: macos (${{ matrix.package }})
-    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
-    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
-    # rerun-runner-shortage.yml.
+    # GitHub cancels macOS jobs that wait too long for a runner, and arm64 runners are the scarce
+    # ones. Only the main package uses them, one job per slot (mac-runner-0..2) across every run in
+    # the repository; the other packages run on Intel. See rerun-runner-shortage.yml.
     concurrency:
-      group: mac-runner-0
+      group: ${{ matrix.package == 'ffmpeg_kit_flutter_new' && 'mac-runner-0' || format('checks-macos-{0}-{1}', github.run_id, strategy.job-index) }}
       queue: max
     strategy:
       fail-fast: false
       matrix:
         package: ${{ fromJSON((github.event.schedule == '0 3 * * 0' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
-    runs-on: macos-latest
+    runs-on: ${{ matrix.package == 'ffmpeg_kit_flutter_new' && 'macos-latest' || 'macos-15-intel' }}
     timeout-minutes: 60
     defaults:
       run:
@@ -101,17 +101,17 @@ jobs:
 
   ios:
     name: ios (simulator) (${{ matrix.package }})
-    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
-    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
-    # rerun-runner-shortage.yml.
+    # GitHub cancels macOS jobs that wait too long for a runner, and arm64 runners are the scarce
+    # ones. Only the main package uses them, one job per slot (mac-runner-0..2) across every run in
+    # the repository; the other packages run on Intel. See rerun-runner-shortage.yml.
     concurrency:
-      group: mac-runner-2
+      group: ${{ matrix.package == 'ffmpeg_kit_flutter_new' && 'mac-runner-2' || format('checks-ios-{0}-{1}', github.run_id, strategy.job-index) }}
       queue: max
     strategy:
       fail-fast: false
       matrix:
         package: ${{ fromJSON((github.event.schedule == '0 3 * * 0' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
-    runs-on: macos-latest
+    runs-on: ${{ matrix.package == 'ffmpeg_kit_flutter_new' && 'macos-latest' || 'macos-15-intel' }}
     timeout-minutes: 75
     defaults:
       run:
