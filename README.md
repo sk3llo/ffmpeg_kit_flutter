@@ -25,7 +25,7 @@ Requires Flutter 3.41 or later. Add the package you [chose](#choosing-a-package)
 
 ```yaml
 dependencies:
-  ffmpeg_kit_flutter_new: ^6.0.1
+  ffmpeg_kit_flutter_new: ^6.0.2
 ```
 
 ```dart

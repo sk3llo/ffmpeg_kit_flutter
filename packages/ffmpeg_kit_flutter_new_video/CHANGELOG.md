@@ -1,3 +1,9 @@
+## 4.0.2
+
+* **The method channel comes from `ffmpeg_kit_flutter_new_platform_interface`**, maintained in this repository, in place of `ffmpeg_kit_flutter_platform_interface`. Nothing changes for apps that use the plugin's own API. Code that imports the old package directly, for example to set a fake `FFmpegKitPlatform.instance` in tests, imports `package:ffmpeg_kit_flutter_new_platform_interface/ffmpeg_kit_flutter_new_platform_interface.dart` instead.
+* The Dart code is formatted with `dart format`. No behaviour change.
+* FFmpeg is still n9.1. Android uses `com.antonkarpenko:ffmpeg-kit-video:3.0.1`; iOS, macOS, Linux and Windows use the `9.1.1-video` release.
+
 ## 4.0.1
 
 * **Statistics report the right size past 2 GB** ([#206](https://github.com/sk3llo/ffmpeg_kit_flutter/issues/206)). Once a session's output passed 2 GB, `Statistics.getSize()` turned negative on Windows and wrapped to a small number on Android. Both now report the size in full.

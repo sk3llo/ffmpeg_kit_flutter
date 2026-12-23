@@ -2,7 +2,7 @@ name: ffmpeg_kit_flutter_new_min
 description: FFmpeg Kit Minimal for Flutter. Supports Android, iOS, macOS, Windows and Linux.
 repository: https://github.com/sk3llo/ffmpeg_kit_flutter/tree/master/packages/ffmpeg_kit_flutter_new_min
 homepage: https://github.com/sk3llo/ffmpeg_kit_flutter
-version: 5.0.1
+version: 5.0.2
 environment:
   sdk: ^3.11.0
   flutter: ">=3.41.0"
@@ -23,7 +23,7 @@ flutter:
         pluginClass: FFmpegKitFlutterPlugin
 
 dependencies:
-  ffmpeg_kit_flutter_platform_interface: ^0.2.1
+  ffmpeg_kit_flutter_new_platform_interface: ^1.0.0
 
   flutter:
     sdk: flutter

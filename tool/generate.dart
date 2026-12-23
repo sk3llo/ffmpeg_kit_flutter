@@ -157,6 +157,8 @@ void main(List<String> args) {
     for (final v in all.values)
       if (v['package'] != source)
         (v['package'] as String).substring(source.length),
+    // The platform interface package, which every variant depends on.
+    '_platform_interface',
   ]..sort((a, b) => b.length.compareTo(a.length));
   packageName = RegExp('$source(?!(?:${others.join('|')})(?![A-Za-z0-9_]))');
   final sourceVariant = yaml['source'] as String;
