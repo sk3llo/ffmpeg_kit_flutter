@@ -20,13 +20,18 @@
  * SOFTWARE.
  */
 
+/// The method channel implementation of the platform interface.
+library;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'ffmpeg_kit_flutter_new_platform_interface.dart';
 
 // The native side of every platform registers this name.
-const MethodChannel _channel = MethodChannel('flutter.arthenica.com/ffmpeg_kit');
+const MethodChannel _channel = MethodChannel(
+  'flutter.arthenica.com/ffmpeg_kit',
+);
 
 /// An implementation of [FFmpegKitPlatform] that uses method channels.
 class MethodChannelFFmpegKit extends FFmpegKitPlatform {
@@ -38,21 +43,25 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<Map<dynamic, dynamic>?> abstractSessionCreateFFmpegSession(
-          List<String> argumentsArray) async =>
-      _channel.invokeMethod<Map<dynamic, dynamic>>(
-          'ffmpegSession', {'arguments': argumentsArray});
+    List<String> argumentsArray,
+  ) async => _channel.invokeMethod<Map<dynamic, dynamic>>('ffmpegSession', {
+    'arguments': argumentsArray,
+  });
 
   @override
   Future<Map<dynamic, dynamic>?> abstractSessionCreateFFprobeSession(
-          List<String> argumentsArray) async =>
-      _channel.invokeMethod<Map<dynamic, dynamic>>(
-          'ffprobeSession', {'arguments': argumentsArray});
+    List<String> argumentsArray,
+  ) async => _channel.invokeMethod<Map<dynamic, dynamic>>('ffprobeSession', {
+    'arguments': argumentsArray,
+  });
 
   @override
   Future<Map<dynamic, dynamic>?> abstractSessionCreateMediaInformationSession(
-          List<String> argumentsArray) async =>
-      _channel.invokeMethod<Map<dynamic, dynamic>>(
-          'mediaInformationSession', {'arguments': argumentsArray});
+    List<String> argumentsArray,
+  ) async => _channel.invokeMethod<Map<dynamic, dynamic>>(
+    'mediaInformationSession',
+    {'arguments': argumentsArray},
+  );
 
   @override
   Future<int?> abstractSessionGetEndTime(int? sessionId) async => _channel
@@ -60,25 +69,33 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<int?> abstractSessionGetDuration(int? sessionId) async =>
-      _channel.invokeMethod<int>(
-          'abstractSessionGetDuration', {'sessionId': sessionId});
+      _channel.invokeMethod<int>('abstractSessionGetDuration', {
+        'sessionId': sessionId,
+      });
 
   @override
   Future<List<dynamic>?> abstractSessionGetAllLogs(
-          int? sessionId, int? waitTimeout) async =>
-      _channel.invokeMethod<List<dynamic>>('abstractSessionGetAllLogs',
-          {'sessionId': sessionId, 'waitTimeout': waitTimeout});
+    int? sessionId,
+    int? waitTimeout,
+  ) async => _channel.invokeMethod<List<dynamic>>('abstractSessionGetAllLogs', {
+    'sessionId': sessionId,
+    'waitTimeout': waitTimeout,
+  });
 
   @override
   Future<List<dynamic>?> abstractSessionGetLogs(int? sessionId) async =>
-      _channel.invokeMethod<List<dynamic>>(
-          'abstractSessionGetLogs', {'sessionId': sessionId});
+      _channel.invokeMethod<List<dynamic>>('abstractSessionGetLogs', {
+        'sessionId': sessionId,
+      });
 
   @override
   Future<String?> abstractSessionGetAllLogsAsString(
-          int? sessionId, int? waitTimeout) async =>
-      _channel.invokeMethod<String>('abstractSessionGetAllLogsAsString',
-          {'sessionId': sessionId, 'waitTimeout': waitTimeout});
+    int? sessionId,
+    int? waitTimeout,
+  ) async => _channel.invokeMethod<String>(
+    'abstractSessionGetAllLogsAsString',
+    {'sessionId': sessionId, 'waitTimeout': waitTimeout},
+  );
 
   @override
   Future<int?> abstractSessionGetState(int? sessionId) async => _channel
@@ -86,20 +103,25 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<int?> abstractSessionGetReturnCode(int? sessionId) async =>
-      _channel.invokeMethod<int>(
-          'abstractSessionGetReturnCode', {'sessionId': sessionId});
+      _channel.invokeMethod<int>('abstractSessionGetReturnCode', {
+        'sessionId': sessionId,
+      });
 
   @override
   Future<String?> abstractSessionGetFailStackTrace(int? sessionId) async =>
-      _channel.invokeMethod<String>(
-          'abstractSessionGetFailStackTrace', {'sessionId': sessionId});
+      _channel.invokeMethod<String>('abstractSessionGetFailStackTrace', {
+        'sessionId': sessionId,
+      });
 
   @override
   Future<bool> abstractSessionThereAreAsynchronousMessagesInTransmit(
-          int? sessionId) async =>
-      _channel.invokeMethod<bool>(
-          'abstractSessionThereAreAsynchronousMessagesInTransmit',
-          {'sessionId': sessionId}).then((bool? value) => value ?? false);
+    int? sessionId,
+  ) async => _channel
+      .invokeMethod<bool>(
+        'abstractSessionThereAreAsynchronousMessagesInTransmit',
+        {'sessionId': sessionId},
+      )
+      .then((bool? value) => value ?? false);
 
   // ArchDetect
 
@@ -133,21 +155,28 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<void> ffmpegKitConfigSetFontconfigConfigurationPath(
-          String path) async =>
-      _channel
-          .invokeMethod<void>('setFontconfigConfigurationPath', {'path': path});
+    String path,
+  ) async => _channel.invokeMethod<void>('setFontconfigConfigurationPath', {
+    'path': path,
+  });
 
   @override
   Future<void> ffmpegKitConfigSetFontDirectory(
-          String path, Map<String, String>? mapping) async =>
-      _channel.invokeMethod<void>(
-          'setFontDirectory', {'fontDirectory': path, 'fontNameMap': mapping});
+    String path,
+    Map<String, String>? mapping,
+  ) async => _channel.invokeMethod<void>('setFontDirectory', {
+    'fontDirectory': path,
+    'fontNameMap': mapping,
+  });
 
   @override
   Future<void> ffmpegKitConfigSetFontDirectoryList(
-          List<String> fontDirectoryList, Map<String, String>? mapping) async =>
-      _channel.invokeMethod<void>('setFontDirectoryList',
-          {'fontDirectoryList': fontDirectoryList, 'fontNameMap': mapping});
+    List<String> fontDirectoryList,
+    Map<String, String>? mapping,
+  ) async => _channel.invokeMethod<void>('setFontDirectoryList', {
+    'fontDirectoryList': fontDirectoryList,
+    'fontNameMap': mapping,
+  });
 
   @override
   Future<String?> ffmpegKitConfigRegisterNewFFmpegPipe() async =>
@@ -155,8 +184,9 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<void> ffmpegKitConfigCloseFFmpegPipe(String ffmpegPipePath) async =>
-      _channel.invokeMethod<void>(
-          'closeFFmpegPipe', {'ffmpegPipePath': ffmpegPipePath});
+      _channel.invokeMethod<void>('closeFFmpegPipe', {
+        'ffmpegPipePath': ffmpegPipePath,
+      });
 
   @override
   Future<String?> ffmpegKitConfigGetFFmpegVersion() async =>
@@ -172,9 +202,12 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<void> ffmpegKitConfigSetEnvironmentVariable(
-          String name, String value) async =>
-      _channel.invokeMethod<void>('setEnvironmentVariable',
-          {'variableName': name, 'variableValue': value});
+    String name,
+    String value,
+  ) async => _channel.invokeMethod<void>('setEnvironmentVariable', {
+    'variableName': name,
+    'variableValue': value,
+  });
 
   @override
   Future<void> ffmpegKitConfigIgnoreSignal(int signal) async =>
@@ -190,25 +223,33 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<void> ffmpegKitConfigGetMediaInformationExecute(
-          int? sessionId, int? waitTimeout) async =>
-      _channel.invokeMethod<void>('mediaInformationSessionExecute',
-          {'sessionId': sessionId, 'waitTimeout': waitTimeout});
+    int? sessionId,
+    int? waitTimeout,
+  ) async => _channel.invokeMethod<void>('mediaInformationSessionExecute', {
+    'sessionId': sessionId,
+    'waitTimeout': waitTimeout,
+  });
 
   @override
   Future<void> ffmpegKitConfigAsyncFFmpegExecute(int? sessionId) async =>
-      _channel.invokeMethod<void>(
-          'asyncFFmpegSessionExecute', {'sessionId': sessionId});
+      _channel.invokeMethod<void>('asyncFFmpegSessionExecute', {
+        'sessionId': sessionId,
+      });
 
   @override
   Future<void> ffmpegKitConfigAsyncFFprobeExecute(int? sessionId) async =>
-      _channel.invokeMethod<void>(
-          'asyncFFprobeSessionExecute', {'sessionId': sessionId});
+      _channel.invokeMethod<void>('asyncFFprobeSessionExecute', {
+        'sessionId': sessionId,
+      });
 
   @override
   Future<void> ffmpegKitConfigAsyncGetMediaInformationExecute(
-          int? sessionId, int? waitTimeout) async =>
-      _channel.invokeMethod<void>('asyncMediaInformationSessionExecute',
-          {'sessionId': sessionId, 'waitTimeout': waitTimeout});
+    int? sessionId,
+    int? waitTimeout,
+  ) async => _channel.invokeMethod<void>(
+    'asyncMediaInformationSessionExecute',
+    {'sessionId': sessionId, 'waitTimeout': waitTimeout},
+  );
 
   @override
   Future<void> ffmpegKitConfigSetLogLevel(int logLevel) async =>
@@ -220,15 +261,17 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<void> ffmpegKitConfigSetSessionHistorySize(
-          int sessionHistorySize) async =>
-      _channel.invokeMethod<void>(
-          'setSessionHistorySize', {'sessionHistorySize': sessionHistorySize});
+    int sessionHistorySize,
+  ) async => _channel.invokeMethod<void>('setSessionHistorySize', {
+    'sessionHistorySize': sessionHistorySize,
+  });
 
   @override
   Future<Map<dynamic, dynamic>?> ffmpegKitConfigGetSession(
-          int sessionId) async =>
-      _channel.invokeMethod<Map<dynamic, dynamic>>(
-          'getSession', {'sessionId': sessionId});
+    int sessionId,
+  ) async => _channel.invokeMethod<Map<dynamic, dynamic>>('getSession', {
+    'sessionId': sessionId,
+  });
 
   @override
   Future<Map<dynamic, dynamic>?> ffmpegKitConfigGetLastSession() async =>
@@ -236,8 +279,8 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<Map<dynamic, dynamic>?>
-      ffmpegKitConfigGetLastCompletedSession() async => _channel
-          .invokeMethod<Map<dynamic, dynamic>>('getLastCompletedSession');
+  ffmpegKitConfigGetLastCompletedSession() async =>
+      _channel.invokeMethod<Map<dynamic, dynamic>>('getLastCompletedSession');
 
   @override
   Future<List<dynamic>?> ffmpegKitConfigGetSessions() async =>
@@ -249,14 +292,16 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<List<dynamic>?> ffmpegKitConfigGetSessionsByState(
-          int sessionState) async =>
-      _channel.invokeMethod<List<dynamic>>(
-          'getSessionsByState', {'state': sessionState});
+    int sessionState,
+  ) async => _channel.invokeMethod<List<dynamic>>('getSessionsByState', {
+    'state': sessionState,
+  });
 
   @override
   Future<int?> ffmpegKitConfigMessagesInTransmit(int sessionId) async =>
-      _channel
-          .invokeMethod<int>('messagesInTransmit', {'sessionId': sessionId});
+      _channel.invokeMethod<int>('messagesInTransmit', {
+        'sessionId': sessionId,
+      });
 
   @override
   Future<void> ffmpegKitConfigEnableLogs() async =>
@@ -280,31 +325,43 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<int?> ffmpegKitConfigWriteToPipe(
-          String inputPath, String pipePath) async =>
-      _channel.invokeMethod<int>(
-          'writeToPipe', {'input': inputPath, 'pipe': pipePath});
+    String inputPath,
+    String pipePath,
+  ) async => _channel.invokeMethod<int>('writeToPipe', {
+    'input': inputPath,
+    'pipe': pipePath,
+  });
 
   @override
   Future<String?> ffmpegKitConfigSelectDocumentForRead(
-          String? type, List<String>? extraTypes) async =>
-      _channel.invokeMethod<String>('selectDocument',
-          {'writable': false, 'type': type, 'extraTypes': extraTypes});
+    String? type,
+    List<String>? extraTypes,
+  ) async => _channel.invokeMethod<String>('selectDocument', {
+    'writable': false,
+    'type': type,
+    'extraTypes': extraTypes,
+  });
 
   @override
   Future<String?> ffmpegKitConfigSelectDocumentForWrite(
-          String? title, String? type, List<String>? extraTypes) async =>
-      _channel.invokeMethod<String>('selectDocument', {
-        'writable': true,
-        'title': title,
-        'type': type,
-        'extraTypes': extraTypes
-      });
+    String? title,
+    String? type,
+    List<String>? extraTypes,
+  ) async => _channel.invokeMethod<String>('selectDocument', {
+    'writable': true,
+    'title': title,
+    'type': type,
+    'extraTypes': extraTypes,
+  });
 
   @override
   Future<String?> ffmpegKitConfigGetSafParameter(
-          String uriString, String openMode) async =>
-      _channel.invokeMethod<String>(
-          'getSafParameter', {'uri': uriString, 'openMode': openMode});
+    String uriString,
+    String openMode,
+  ) async => _channel.invokeMethod<String>('getSafParameter', {
+    'uri': uriString,
+    'openMode': openMode,
+  });
 
   // FFmpegKitFlutterInitializer
 
@@ -316,14 +373,18 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<List<dynamic>?> ffmpegSessionGetAllStatistics(
-          int? sessionId, int? waitTimeout) async =>
-      _channel.invokeMethod<List<dynamic>>('ffmpegSessionGetAllStatistics',
-          {'sessionId': sessionId, 'waitTimeout': waitTimeout});
+    int? sessionId,
+    int? waitTimeout,
+  ) async => _channel.invokeMethod<List<dynamic>>(
+    'ffmpegSessionGetAllStatistics',
+    {'sessionId': sessionId, 'waitTimeout': waitTimeout},
+  );
 
   @override
   Future<List<dynamic>?> ffmpegSessionGetStatistics(int? sessionId) async =>
-      _channel.invokeMethod<List<dynamic>>(
-          'ffmpegSessionGetStatistics', {'sessionId': sessionId});
+      _channel.invokeMethod<List<dynamic>>('ffmpegSessionGetStatistics', {
+        'sessionId': sessionId,
+      });
 
   // FFprobeKit
 
@@ -339,25 +400,29 @@ class MethodChannelFFmpegKit extends FFmpegKitPlatform {
 
   @override
   Future<Map<dynamic, dynamic>?> mediaInformationJsonParserFrom(
-          String ffprobeJsonOutput) async =>
-      _channel.invokeMethod<Map<dynamic, dynamic>>(
-          'mediaInformationJsonParserFrom',
-          {'ffprobeJsonOutput': ffprobeJsonOutput});
+    String ffprobeJsonOutput,
+  ) async => _channel.invokeMethod<Map<dynamic, dynamic>>(
+    'mediaInformationJsonParserFrom',
+    {'ffprobeJsonOutput': ffprobeJsonOutput},
+  );
 
   @override
   Future<Map<dynamic, dynamic>?> mediaInformationJsonParserFromWithError(
-          String ffprobeJsonOutput) async =>
-      _channel.invokeMethod<Map<dynamic, dynamic>>(
-          'mediaInformationJsonParserFromWithError',
-          {'ffprobeJsonOutput': ffprobeJsonOutput});
+    String ffprobeJsonOutput,
+  ) async => _channel.invokeMethod<Map<dynamic, dynamic>>(
+    'mediaInformationJsonParserFromWithError',
+    {'ffprobeJsonOutput': ffprobeJsonOutput},
+  );
 
   // MediaInformationSession
 
   @override
   Future<Map<dynamic, dynamic>?> mediaInformationSessionGetMediaInformation(
-          int? sessionId) async =>
-      _channel.invokeMethod<Map<dynamic, dynamic>>(
-          'getMediaInformation', {'sessionId': sessionId});
+    int? sessionId,
+  ) async => _channel.invokeMethod<Map<dynamic, dynamic>>(
+    'getMediaInformation',
+    {'sessionId': sessionId},
+  );
 
   @override
   Future<String?> getPackageName() async =>
