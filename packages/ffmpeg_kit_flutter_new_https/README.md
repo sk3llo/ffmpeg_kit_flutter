@@ -23,7 +23,7 @@ Requires Flutter 3.41 or later.
 
 ```yaml
 dependencies:
-  ffmpeg_kit_flutter_new_https: ^4.0.1
+  ffmpeg_kit_flutter_new_https: ^4.0.2
 ```
 
 ```dart
