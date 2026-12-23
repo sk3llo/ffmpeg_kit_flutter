@@ -3,21 +3,21 @@
 
 import PackageDescription
 
-// FFmpeg 9.1 https-gpl prebuilt binaries.
+// FFmpeg 9.1.1 https-gpl prebuilt binaries.
 // Each zip contains one combined XCFramework with ios-arm64 (arm64e dropped, #164),
 // ios-arm64_x86_64-simulator and macos-arm64_x86_64 slices, each with its dSYM.
 // URLs and checksums are regenerated on every native FFmpeg release.
-let ffmpegTag = "9.1-https-gpl"
+let ffmpegTag = "9.1.1-https-gpl"
 let ffmpegBase = "https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/\(ffmpegTag)"
 let ffmpegLibs: [(name: String, checksum: String)] = [
-    ("ffmpegkit", "6d380ff802e177910e80eec11d916d093c5ea89f0226a9b3ed2045557ac09a8e"),
-    ("libavcodec", "0c4e9bb39bd637d3b73d84422a914063595d8e2d5fcfa7a1d736b65390b48d15"),
-    ("libavdevice", "0b6898b997f8e9774674d0a6088a75884c152f46fa37f1b929f13dff72867786"),
-    ("libavfilter", "21f2a0e193e39fdd6467b94ef4ff587640967f63f153bc79362217406bbdd8b7"),
-    ("libavformat", "3aec64d180484266efcdffb4e94ade3b1f37b4ae9ed232bd6e7b0f77dc11acde"),
-    ("libavutil", "f855fed5bf82a76c647ea1d386cf643f373a66f26bda5df45b08b347df24fa12"),
-    ("libswresample", "9144a61b8ea18f1f26258994fa2ad38728c8a29ace47c9ebfca9afc53800bf06"),
-    ("libswscale", "8320c0c722b61f825eb11dcdeac1501366e37a4212e8edc58081603371e61548"),
+    ("ffmpegkit", "1666f3d36341cec765a98b649e87acaf03ac4f08ebc0b30ad5eb75b856f0a7ae"),
+    ("libavcodec", "73acd6e8259ca790667e884c33fab301aeaf2613bffe8c90d6a7089e1d9bfc81"),
+    ("libavdevice", "5e5e9defb1432bdc662d667ef19f43a6ae64243a87368c2003f799c2b8c6928e"),
+    ("libavfilter", "c71955b9647e157bf3a58950fb595eb207110c128cbecb7dcaf70a1d4d9ade28"),
+    ("libavformat", "91d214f7365137b5bc0e48cad6a712b185ebf653f7332ae77cb0b91825d1b6bc"),
+    ("libavutil", "932ddb9b18463a16aa7610493061e0a02c32068d97c7dff12056db98e83c219a"),
+    ("libswresample", "b3a4722b456a02e4fb896aa887113876673a9cb7bcdd65c30eabed8450ac0eca"),
+    ("libswscale", "2b843f1b4093b7203d29690560b3e87689e9ed3416c84007548deebc4a3b1f9d"),
 ]
 
 let package = Package(

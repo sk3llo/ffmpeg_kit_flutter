@@ -3,21 +3,21 @@
 
 import PackageDescription
 
-// FFmpeg 9.1 converter-gpl prebuilt binaries.
+// FFmpeg 9.1.1 converter-gpl prebuilt binaries.
 // Each zip contains one combined XCFramework with ios-arm64 (arm64e dropped, #164),
 // ios-arm64_x86_64-simulator and macos-arm64_x86_64 slices, each with its dSYM.
 // URLs and checksums are regenerated on every native FFmpeg release.
-let ffmpegTag = "9.1-converter-gpl"
+let ffmpegTag = "9.1.1-converter-gpl"
 let ffmpegBase = "https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/\(ffmpegTag)"
 let ffmpegLibs: [(name: String, checksum: String)] = [
-    ("ffmpegkit", "9c8722cf72fdf40d657698c12981ef112eb59dd0a2912813569bd6f59d989dd1"),
-    ("libavcodec", "c0570d67eb5aa67dda2b873b82d54e1b35311c790bf9e36df58b79e55a96d968"),
-    ("libavdevice", "41e344a064508602160a0c644434e663bf524c7835ad5fcd84335f15817800ca"),
-    ("libavfilter", "6cada6c2bd8cc0b9535bd2fad502962ec01513d1b8f609f2faff33282c87e594"),
-    ("libavformat", "10c3f462c16ab501ba353593b6d49438dd9ab86287206bba22ac371734d92a21"),
-    ("libavutil", "0f7cf7c167a2ae510edfd35ccb67d155be6be8a360d0ebf303959a585df2778c"),
-    ("libswresample", "0406fba0ac788cf7fa2f1815a7b04f8a9b226052152cd6c7978cca5245da6304"),
-    ("libswscale", "9d00755d23df7ed8fe6583c6331f156fa68fef645ab1f41d0e781e3e9cba50f1"),
+    ("ffmpegkit", "ff695b90462b588b1be78a9aa058924de19eb18935e2afeb81a80ba98b9de52b"),
+    ("libavcodec", "2a4380be465ee651482934c38d95f23c9c622fd12d119d16e6e0969e86c4fc73"),
+    ("libavdevice", "585e4339c6ba9168941ddb91f2772460484867c6a1fa7783ac452129c4f23f11"),
+    ("libavfilter", "3d07931aff82ad1cf709ae6ebaf7df38b7cc1584ac14c2893f1d9190797ecb5b"),
+    ("libavformat", "a62c47185b040388adf3236ec656a7f5e6584e11d7af115dfc52b62974859fd9"),
+    ("libavutil", "8ab8c532ef0e2ac100e1be3d6391d791e11174a6c656c4cd96149eed7e38341f"),
+    ("libswresample", "033885bf93df9f8b73f1453c892b75d1bb372a0eabcfb0281c9d1a86a9acaf8b"),
+    ("libswscale", "06bf6ba3a9e80407d9477ae90a6a1809ed40cb79ea5269ba7b2c08286222643b"),
 ]
 
 let package = Package(
