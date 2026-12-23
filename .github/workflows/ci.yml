@@ -8,9 +8,10 @@ on:
   pull_request:
   push:
     branches: [master]
-  # Pull requests and pushes build and run full-gpl and min. Nightly runs cover all nine packages,
-  # but on macOS and iOS only on Sundays: GitHub often has no macOS arm64 runner free for 37 jobs at
-  # once, and cancels the jobs it can't place. A run on request covers all nine everywhere.
+  # Pull requests and pushes build and run full-gpl and min. Pull requests skip the macOS and iOS
+  # jobs: GitHub cancels macOS jobs it has no runner for, which fails the run, so those run on
+  # pushes to master, nightly and on request. Nightly runs cover all nine packages, but on macOS and
+  # iOS only on Sundays (37 jobs). A run on request covers all nine everywhere.
   schedule:
     - cron: "0 3 * * 1-6"
     - cron: "0 3 * * 0"
@@ -98,11 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-latest
-            tests: test_apple_setup.sh test_desktop_cmake_release.sh test_desktop_cmake_download.sh
-          - os: ubuntu-latest
-            tests: test_linux_library_loading.sh test_desktop_cmake_release.sh test_desktop_cmake_download.sh
+        include: ${{ fromJSON(format('[{0}{1}]', '{"os":"ubuntu-latest","tests":"test_linux_library_loading.sh test_desktop_cmake_release.sh test_desktop_cmake_download.sh"}', github.event_name != 'pull_request' && ',{"os":"macos-latest","tests":"test_apple_setup.sh test_desktop_cmake_release.sh test_desktop_cmake_download.sh"}' || '')) }}
     steps:
       - uses: actions/checkout@v4
       - name: run
@@ -126,28 +123,14 @@ jobs:
       fail-fast: false
       matrix:
         package: ${{ fromJSON((github.event_name == 'schedule' || inputs.all_packages) && '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min", "ffmpeg_kit_flutter_new_min_gpl", "ffmpeg_kit_flutter_new_https", "ffmpeg_kit_flutter_new_https_gpl", "ffmpeg_kit_flutter_new_audio", "ffmpeg_kit_flutter_new_video", "ffmpeg_kit_flutter_new_converter_gpl", "ffmpeg_kit_flutter_new_full"]' || '["ffmpeg_kit_flutter_new", "ffmpeg_kit_flutter_new_min"]') }}
-        target: [example-android, example-ios, example-macos, example-windows]
+        target: ${{ fromJSON(github.event_name == 'pull_request' && '["example-android", "example-windows"]' || '["example-android", "example-ios", "example-macos", "example-windows"]') }}
         # Apple builds of the other seven packages run on Sundays and on request only; see the schedule.
         exclude: ${{ fromJSON((github.event_name == 'schedule' && github.event.schedule != '0 3 * * 0') && '[{"target":"example-ios","package":"ffmpeg_kit_flutter_new_min_gpl"},{"target":"example-macos","package":"ffmpeg_kit_flutter_new_min_gpl"},{"target":"example-ios","package":"ffmpeg_kit_flutter_new_https"},{"target":"example-macos","package":"ffmpeg_kit_flutter_new_https"},{"target":"example-ios","package":"ffmpeg_kit_flutter_new_https_gpl"},{"target":"example-macos","package":"ffmpeg_kit_flutter_new_https_gpl"},{"target":"example-ios","package":"ffmpeg_kit_flutter_new_audio"},{"target":"example-macos","package":"ffmpeg_kit_flutter_new_audio"},{"target":"example-ios","package":"ffmpeg_kit_flutter_new_video"},{"target":"example-macos","package":"ffmpeg_kit_flutter_new_video"},{"target":"example-ios","package":"ffmpeg_kit_flutter_new_converter_gpl"},{"target":"example-macos","package":"ffmpeg_kit_flutter_new_converter_gpl"},{"target":"example-ios","package":"ffmpeg_kit_flutter_new_full"},{"target":"example-macos","package":"ffmpeg_kit_flutter_new_full"}]' || '[]') }}
-        include:
-          # The example's Android project uses Gradle 8.10.2, below what Flutter 3.50 accepts (9.3.1),
-          # so it builds with the oldest supported Flutter; new-app covers current Flutter.
-          - target: example-android
-            os: ubuntu-latest
-            flutter: "3.41.5"
-            build: apk --debug
-          - target: example-ios
-            os: macos-latest
-            flutter: stable
-            build: ios --debug --no-codesign
-          - target: example-macos
-            os: macos-latest
-            flutter: stable
-            build: macos --debug
-          - target: example-windows
-            os: windows-latest
-            flutter: stable
-            build: windows --debug
+        # The example's Android project uses Gradle 8.10.2, below what Flutter 3.50 accepts (9.3.1),
+        # so it builds with the oldest supported Flutter; new-app covers current Flutter.
+        # An include entry whose target is not in the list above would start a job of its own, so
+        # the Apple entries are left out together with their targets.
+        include: ${{ fromJSON(format('[{0}{1}]', '{"target":"example-android","os":"ubuntu-latest","flutter":"3.41.5","build":"apk --debug"},{"target":"example-windows","os":"windows-latest","flutter":"stable","build":"windows --debug"}', github.event_name != 'pull_request' && ',{"target":"example-ios","os":"macos-latest","flutter":"stable","build":"ios --debug --no-codesign"},{"target":"example-macos","os":"macos-latest","flutter":"stable","build":"macos --debug"}' || '')) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
