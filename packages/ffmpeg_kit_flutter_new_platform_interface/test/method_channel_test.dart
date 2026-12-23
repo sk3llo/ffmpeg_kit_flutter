@@ -24,16 +24,18 @@ void main() {
     calls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(platform.channel, (call) async {
-      calls.add(call);
-      return null;
-    });
+          calls.add(call);
+          return null;
+        });
   });
 
-  test('the default instance uses the method channel the native side registers',
-      () {
-    expect(FFmpegKitPlatform.instance, isA<MethodChannelFFmpegKit>());
-    expect(platform.channel.name, 'flutter.arthenica.com/ffmpeg_kit');
-  });
+  test(
+    'the default instance uses the method channel the native side registers',
+    () {
+      expect(FFmpegKitPlatform.instance, isA<MethodChannelFFmpegKit>());
+      expect(platform.channel.name, 'flutter.arthenica.com/ffmpeg_kit');
+    },
+  );
 
   test('an instance must extend FFmpegKitPlatform', () {
     final before = FFmpegKitPlatform.instance;
@@ -45,14 +47,18 @@ void main() {
     expect(FFmpegKitPlatform.instance, same(partial));
   });
 
-  test('a method an implementation leaves out throws UnimplementedError',
-      () async {
-    final partial = _Partial();
-    expect(await partial.ffmpegKitConfigGetFFmpegVersion(), 'n9.1');
-    expect(partial.ffmpegKitConfigGetPlatform, throwsUnimplementedError);
-    expect(() => partial.ffmpegKitConfigReleaseSession(1),
-        throwsUnimplementedError);
-  });
+  test(
+    'a method an implementation leaves out throws UnimplementedError',
+    () async {
+      final partial = _Partial();
+      expect(await partial.ffmpegKitConfigGetFFmpegVersion(), 'n9.1');
+      expect(partial.ffmpegKitConfigGetPlatform, throwsUnimplementedError);
+      expect(
+        () => partial.ffmpegKitConfigReleaseSession(1),
+        throwsUnimplementedError,
+      );
+    },
+  );
 
   // The native code of every platform matches calls by these method names and
   // argument keys.
@@ -60,17 +66,23 @@ void main() {
     'abstractSessionCreateFFmpegSession': (
       () => platform.abstractSessionCreateFFmpegSession(['a', 'b c']),
       'ffmpegSession',
-      {'arguments': ['a', 'b c']},
+      {
+        'arguments': ['a', 'b c'],
+      },
     ),
     'abstractSessionCreateFFprobeSession': (
       () => platform.abstractSessionCreateFFprobeSession(['a', 'b c']),
       'ffprobeSession',
-      {'arguments': ['a', 'b c']},
+      {
+        'arguments': ['a', 'b c'],
+      },
     ),
     'abstractSessionCreateMediaInformationSession': (
       () => platform.abstractSessionCreateMediaInformationSession(['a', 'b c']),
       'mediaInformationSession',
-      {'arguments': ['a', 'b c']},
+      {
+        'arguments': ['a', 'b c'],
+      },
     ),
     'abstractSessionGetEndTime': (
       () => platform.abstractSessionGetEndTime(7),
@@ -117,16 +129,8 @@ void main() {
       'abstractSessionThereAreAsynchronousMessagesInTransmit',
       {'sessionId': 7},
     ),
-    'archDetectGetArch': (
-      platform.archDetectGetArch,
-      'getArch',
-      null,
-    ),
-    'ffmpegKitCancel': (
-      platform.ffmpegKitCancel,
-      'cancel',
-      null,
-    ),
+    'archDetectGetArch': (platform.archDetectGetArch, 'getArch', null),
+    'ffmpegKitCancel': (platform.ffmpegKitCancel, 'cancel', null),
     'ffmpegKitCancelSession': (
       () => platform.ffmpegKitCancelSession(7),
       'cancelSession',
@@ -155,12 +159,21 @@ void main() {
     'ffmpegKitConfigSetFontDirectory': (
       () => platform.ffmpegKitConfigSetFontDirectory('s', {'k': 'v'}),
       'setFontDirectory',
-      {'fontDirectory': 's', 'fontNameMap': {'k': 'v'}},
+      {
+        'fontDirectory': 's',
+        'fontNameMap': {'k': 'v'},
+      },
     ),
     'ffmpegKitConfigSetFontDirectoryList': (
-      () => platform.ffmpegKitConfigSetFontDirectoryList(['a', 'b c'], {'k': 'v'}),
+      () => platform.ffmpegKitConfigSetFontDirectoryList(
+        ['a', 'b c'],
+        {'k': 'v'},
+      ),
       'setFontDirectoryList',
-      {'fontDirectoryList': ['a', 'b c'], 'fontNameMap': {'k': 'v'}},
+      {
+        'fontDirectoryList': ['a', 'b c'],
+        'fontNameMap': {'k': 'v'},
+      },
     ),
     'ffmpegKitConfigRegisterNewFFmpegPipe': (
       platform.ffmpegKitConfigRegisterNewFFmpegPipe,
@@ -262,11 +275,7 @@ void main() {
       'getSessions',
       null,
     ),
-    'clearSessions': (
-      platform.clearSessions,
-      'clearSessions',
-      null,
-    ),
+    'clearSessions': (platform.clearSessions, 'clearSessions', null),
     'ffmpegKitConfigGetSessionsByState': (
       () => platform.ffmpegKitConfigGetSessionsByState(7),
       'getSessionsByState',
@@ -310,12 +319,24 @@ void main() {
     'ffmpegKitConfigSelectDocumentForRead': (
       () => platform.ffmpegKitConfigSelectDocumentForRead('s', ['a', 'b c']),
       'selectDocument',
-      {'writable': false, 'type': 's', 'extraTypes': ['a', 'b c']},
+      {
+        'writable': false,
+        'type': 's',
+        'extraTypes': ['a', 'b c'],
+      },
     ),
     'ffmpegKitConfigSelectDocumentForWrite': (
-      () => platform.ffmpegKitConfigSelectDocumentForWrite('s', 's', ['a', 'b c']),
+      () => platform.ffmpegKitConfigSelectDocumentForWrite('s', 's', [
+        'a',
+        'b c',
+      ]),
       'selectDocument',
-      {'writable': true, 'title': 's', 'type': 's', 'extraTypes': ['a', 'b c']},
+      {
+        'writable': true,
+        'title': 's',
+        'type': 's',
+        'extraTypes': ['a', 'b c'],
+      },
     ),
     'ffmpegKitConfigGetSafParameter': (
       () => platform.ffmpegKitConfigGetSafParameter('s', 's'),
@@ -362,11 +383,7 @@ void main() {
       'getMediaInformation',
       {'sessionId': 7},
     ),
-    'getPackageName': (
-      platform.getPackageName,
-      'getPackageName',
-      null,
-    ),
+    'getPackageName': (platform.getPackageName, 'getPackageName', null),
     'getExternalLibraries': (
       platform.getExternalLibraries,
       'getExternalLibraries',
@@ -389,12 +406,14 @@ void main() {
     });
   }
 
-  test('a missing answer becomes false or an empty string where promised',
-      () async {
-    expect(
-        await platform
-            .abstractSessionThereAreAsynchronousMessagesInTransmit(7),
-        isFalse);
-    expect(await platform.archDetectGetArch(), '');
-  });
+  test(
+    'a missing answer becomes false or an empty string where promised',
+    () async {
+      expect(
+        await platform.abstractSessionThereAreAsynchronousMessagesInTransmit(7),
+        isFalse,
+      );
+      expect(await platform.archDetectGetArch(), '');
+    },
+  );
 }

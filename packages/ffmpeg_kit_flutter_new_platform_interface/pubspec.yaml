@@ -3,7 +3,7 @@ description: The platform interface of the ffmpeg_kit_flutter_new packages, the 
 repository: https://github.com/sk3llo/ffmpeg_kit_flutter/tree/master/packages/ffmpeg_kit_flutter_new_platform_interface
 issue_tracker: https://github.com/sk3llo/ffmpeg_kit_flutter/issues
 homepage: https://github.com/sk3llo/ffmpeg_kit_flutter
-version: 1.0.0
+version: 1.0.1
 
 environment:
   sdk: ^3.11.0
