@@ -333,6 +333,7 @@ class FFmpegKitInitializer {
               }
 
               final globalMediaInformationSessionCompleteCallback =
+                  // ignore: lines_longer_than_80_chars
                   FFmpegKitFactory.getGlobalMediaInformationSessionCompleteCallback();
               if (globalMediaInformationSessionCompleteCallback != null) {
                 try {
