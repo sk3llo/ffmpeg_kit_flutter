@@ -17,6 +17,7 @@
  * along with FFmpegKit.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import 'package:ffmpeg_kit_flutter_new_platform_interface/ffmpeg_kit_flutter_new_platform_interface.dart';
 import 'package:flutter/services.dart';
 
 import '../abstract_session.dart';
@@ -49,9 +50,6 @@ final activeSessionMap = new Map<int, AbstractSession>();
 
 class FFmpegKitFactory {
   static int _logLevel = Level.avLogTrace;
-  static const _methodChannel = MethodChannel(
-    'flutter.arthenica.com/ffmpeg_kit',
-  );
   static final _releaseOnCollect = Finalizer<int>(_releaseNativeSession);
   static LogCallback? _logCallback;
   static StatisticsCallback? _statisticsCallback;
@@ -274,9 +272,9 @@ class FFmpegKitFactory {
   }
 
   static void _releaseNativeSession(int sessionId) {
-    _methodChannel.invokeMethod<void>('releaseSession', {
-      'sessionId': sessionId,
-    }).catchError((Object _) {}, test: (e) => e is MissingPluginException);
+    FFmpegKitPlatform.instance
+        .ffmpegKitConfigReleaseSession(sessionId)
+        .catchError((Object _) {}, test: (e) => e is MissingPluginException);
   }
 
   static DateTime? validDate(int? time) {
