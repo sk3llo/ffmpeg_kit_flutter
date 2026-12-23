@@ -86,6 +86,12 @@ jobs:
   scripts:
     name: script tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
+    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
+    # rerun-runner-shortage.yml.
+    concurrency:
+      group: ${{ contains(matrix.os, 'macos') && 'mac-runner-2' || format('ci-scripts-{0}-{1}', github.run_id, strategy.job-index) }}
+      queue: max
     defaults:
       run:
         working-directory: packages/ffmpeg_kit_flutter_new
@@ -110,6 +116,12 @@ jobs:
   build:
     name: build ${{ matrix.target }} (${{ matrix.package }})
     runs-on: ${{ matrix.os }}
+    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
+    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
+    # rerun-runner-shortage.yml.
+    concurrency:
+      group: ${{ matrix.target == 'example-ios' && 'mac-runner-0' || contains(matrix.os, 'macos') && 'mac-runner-1' || format('ci-build-{0}-{1}', github.run_id, strategy.job-index) }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:

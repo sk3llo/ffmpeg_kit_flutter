@@ -72,6 +72,12 @@ jobs:
 
   macos:
     name: macos (${{ matrix.package }})
+    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
+    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
+    # rerun-runner-shortage.yml.
+    concurrency:
+      group: mac-runner-0
+      queue: max
     strategy:
       fail-fast: false
       matrix:
@@ -95,6 +101,12 @@ jobs:
 
   ios:
     name: ios (simulator) (${{ matrix.package }})
+    # macOS jobs of every run in the repository share three slots (mac-runner-0..2) and wait their
+    # turn: GitHub cancels macOS jobs that queue for a runner in larger numbers. See
+    # rerun-runner-shortage.yml.
+    concurrency:
+      group: mac-runner-2
+      queue: max
     strategy:
       fail-fast: false
       matrix:
