@@ -1,9 +1,9 @@
 name: ffmpeg_kit_flutter_new_platform_interface
-description: The platform interface of the ffmpeg_kit_flutter_new packages, the method channel calls their Dart code makes to the native FFmpegKit libraries.
+description: The platform interface of the ffmpeg_kit_flutter_new packages. The calls and events between their Dart code and the native FFmpegKit libraries, and a fake for tests.
 repository: https://github.com/sk3llo/ffmpeg_kit_flutter/tree/master/packages/ffmpeg_kit_flutter_new_platform_interface
 issue_tracker: https://github.com/sk3llo/ffmpeg_kit_flutter/issues
 homepage: https://github.com/sk3llo/ffmpeg_kit_flutter
-version: 1.0.1
+version: 1.1.0
 
 environment:
   sdk: ^3.11.0

@@ -33,11 +33,27 @@ const MethodChannel _channel = MethodChannel(
   'flutter.arthenica.com/ffmpeg_kit',
 );
 
+const EventChannel _eventChannel = EventChannel(
+  'flutter.arthenica.com/ffmpeg_kit_event',
+);
+
 /// An implementation of [FFmpegKitPlatform] that uses method channels.
 class MethodChannelFFmpegKit extends FFmpegKitPlatform {
   /// The MethodChannel that is being used by this implementation of the plugin.
   @visibleForTesting
   MethodChannel get channel => _channel;
+
+  /// The EventChannel [events] reads.
+  @visibleForTesting
+  EventChannel get eventChannel => _eventChannel;
+
+  // The native side keeps one listener for the event channel. A second
+  // receiveBroadcastStream() on the same name takes the messages from the
+  // first, and cancelling either stops both, so every caller shares this one.
+  @override
+  late final Stream<FFmpegKitEvent> events = _eventChannel
+      .receiveBroadcastStream()
+      .expand(FFmpegKitEvent.decode);
 
   // AbstractSession
 
