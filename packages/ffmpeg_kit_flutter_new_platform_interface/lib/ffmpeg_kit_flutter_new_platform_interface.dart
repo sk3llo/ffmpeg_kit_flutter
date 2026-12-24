@@ -27,12 +27,16 @@ library;
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'method_channel_ffmpeg_kit_flutter.dart';
+import 'src/types.dart';
+
+export 'src/types.dart';
 
 /// One method per call to the native FFmpegKit libraries.
 ///
 /// Session ids are the ids the native side gave the sessions. Sessions, logs
-/// and statistics come back as the maps the native side builds. Every method
-/// throws [UnimplementedError] until an implementation overrides it.
+/// and statistics come back as the maps the native side builds;
+/// [PlatformSession], [PlatformLog] and [PlatformStatistics] read them. Every
+/// member throws [UnimplementedError] until an implementation overrides it.
 abstract class FFmpegKitPlatform extends PlatformInterface {
   /// Constructs a FFmpegKitPlatform.
   FFmpegKitPlatform() : super(token: _token);
@@ -52,6 +56,12 @@ abstract class FFmpegKitPlatform extends PlatformInterface {
   static set instance(FFmpegKitPlatform instance) {
     PlatformInterface.verifyToken(instance, _token);
     _instance = instance;
+  }
+
+  /// The logs, statistics and completions of every session, as the native side
+  /// reports them.
+  Stream<FFmpegKitEvent> get events {
+    throw UnimplementedError('events has not been implemented!');
   }
 
   // AbstractSession
